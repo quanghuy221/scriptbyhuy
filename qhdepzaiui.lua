@@ -317,38 +317,31 @@ local uiCorner = Instance.new("UICorner")
 uiCorner.Parent = frame
 uiCorner.CornerRadius = UDim.new(1, 0)
 
-tbl3.ToggleUI = function()
-    local genv2 = getgenv()
-    local uiToggled4
+local function syncToggleBtn()
+    local uiOn = getgenv().UIToggled and true or false
+    local t12 = getgenv().T1
+    local sz = uiOn and (t12 and 30 or 40) or (t12 and 25 or 30)
+    local bgTrans = uiOn and 0 or 0.25
 
-    if getgenv().UIToggled then
-        uiToggled4 = false
+    TweenService:Create(imageLabel, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        Size = UDim2.new(0, sz, 0, sz),
+    }):Play()
+    TweenService:Create(frame, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        BackgroundTransparency = bgTrans,
+    }):Play()
+end
+
+tbl4.Gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+    getgenv().UIToggled = tbl4.Gui.Enabled
+    syncToggleBtn()
+end)
+
+tbl3.ToggleUI = function(forceState)
+    if type(forceState) == "boolean" then
+        getgenv().UIToggled = forceState
     else
-        uiToggled4 = true
+        getgenv().UIToggled = not getgenv().UIToggled
     end
-
-    genv2.UIToggled = uiToggled4
-    local uiToggled5 = getgenv().UIToggled
-    local n3 = uiToggled5
-
-    if uiToggled5 then
-        local t12 = getgenv().T1
-        n3 = t12 and 30 or 40
-    end
-
-    if not n3 then
-        local t12 = getgenv().T1
-        n3 = t12 and 25 or 30
-    end
-
-    TweenService:Create(imageLabel, TweenInfo.new(0), {Size = UDim2.new(0, n3, 0, n3)}):Play()
-    local create = TweenService.Create
-    local tweenInfo = TweenInfo.new(0)
-    local tbl5 = {}
-    local uiToggled6 = getgenv().UIToggled
-    local backgroundTransparency2 = uiToggled6 and 0 or 0.25
-    tbl5.BackgroundTransparency = backgroundTransparency2
-    create(TweenService, frame, tweenInfo, tbl5):Play()
 
     if game.CoreGui:FindFirstChild("Nousigi Hub GUI") then
         for i, child in ipairs(game.CoreGui:GetChildren()) do
@@ -357,6 +350,7 @@ tbl3.ToggleUI = function()
             end
         end
     end
+    syncToggleBtn()
 end
 
 tbl3.DestroyUI = function()
