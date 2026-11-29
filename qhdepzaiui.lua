@@ -1,5 +1,3 @@
---// QHUY HUB - MODERN OBSIDIAN UI LIBRARY (NO EMOJI • NO CAR • DYNAMIC ISLAND • BUG-FREE)
-
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
