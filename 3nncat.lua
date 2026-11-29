@@ -32054,14 +32054,18 @@ a.CreateButton({ Title = "Copy Config" }, function()
 	A.CreateNoti({ Title = "QHuy Hub", Desc = "Successfully Copy Config", ShowTime = 5 })
 end)
 a.CreateBind({ Title = "Toggle GUI", Key = Enum.KeyCode.LeftControl }, function()
-	if getgenv().UIToggled == nil then
-		getgenv().UIToggled = true
-	end
-	getgenv().UIToggled = not getgenv().UIToggled
-	if game.CoreGui:FindFirstChild("Nousigi Hub GUI") then
-		for T, T in ipairs(game.CoreGui:GetChildren()) do
-			if T.Name == "Nousigi Hub GUI" then
-				T.Enabled = getgenv().UIToggled
+	if A and A.ToggleUI then
+		A.ToggleUI()
+	else
+		if getgenv().UIToggled == nil then
+			getgenv().UIToggled = true
+		end
+		getgenv().UIToggled = not getgenv().UIToggled
+		if game.CoreGui:FindFirstChild("Nousigi Hub GUI") then
+			for _, v in ipairs(game.CoreGui:GetChildren()) do
+				if v.Name == "Nousigi Hub GUI" then
+					v.Enabled = getgenv().UIToggled
+				end
 			end
 		end
 	end
@@ -32162,7 +32166,7 @@ runAsync = safeRequire(function() return RS.Util.runAsync end)
 Spinner = safeRequire(function() return RS.Controllers.UI.Spinner end)
 SharedGachaUtil = safeRequire(function() return RS.Modules.Gacha.SharedGachaUtil end)
 TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
--- ==================== [FULL FIX & OPTIMIZE v4: SMOOTH HEARTBEAT FLIGHT + ZERO STUTTER] ====================
+-- ==================== [FULL FIX & OPTIMIZE v5: PERFECT QUEST COMPLETION + SMOOTH FLIGHT] ====================
 ;(function()
 	local Players = game:GetService("Players")
 	local RS = game:GetService("ReplicatedStorage")
@@ -32250,7 +32254,6 @@ TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
 		return false
 	end
 
-	-- Hệ thống bay mượt 60-144 FPS trên RunService.Heartbeat (không giật khựng)
 	local flightGoal = nil
 	local flightSnap = 25
 	local flightLastSet = 0
@@ -32386,10 +32389,10 @@ TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
 		end
 	end
 
-	function GetQuestTitle()
+	local function GetQuestUISignal()
 		local pg = lp and lp:FindFirstChild("PlayerGui")
 		if not pg then
-			return nil
+			return nil, nil
 		end
 		for _, mainName in ipairs({ "Main", "Main (minimal)" }) do
 			local main = pg:FindFirstChild(mainName)
@@ -32399,7 +32402,8 @@ TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
 				local qt = c and c:FindFirstChild("QuestTitle")
 				local txt = ReadGuiText(qt and qt:FindFirstChild("Title")) or ReadGuiText(qt) or ReadGuiText(q)
 				if txt and txt ~= "Quest" and txt ~= "None" then
-					return txt
+					local allTxt = table.concat(CollectGuiTexts(q), " "):gsub("%s+", " ")
+					return txt, "main", allTxt
 				end
 			end
 		end
@@ -32409,81 +32413,25 @@ TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
 			if on then
 				local fr = tr:FindFirstChild("Frame")
 				if not fr or fr.Visible then
-					local allTxt = table.concat(CollectGuiTexts(tr), " | ")
+					local allTxt = table.concat(CollectGuiTexts(tr), " "):gsub("%s+", " ")
 					local low = allTxt:lower()
 					local qState = getgenv().__QuestState
 					local qMob = qState and qState.mob and qState.mob:lower()
 					if allTxt:find("%d+%s*/%s*%d+") or low:find("defeat", 1, true) or (qMob and low:find(qMob, 1, true)) then
 						local txt = ReadGuiText(fr and fr:FindFirstChild("header")) or ReadGuiText(fr) or ReadGuiText(tr)
 						if txt and txt ~= "Quest" and txt ~= "None" then
-							return txt
+							return txt, "tracked", allTxt
 						end
 					end
 				end
 			end
 		end
-		return nil
+		return nil, nil, nil
 	end
 
-	local function HasRealQuestNow()
-		return DontQuest() or GetQuestTitle() ~= nil
-	end
-
-	local _questLostAt = nil
-	function HasQuest()
-		local st = getgenv().__QuestState
-		local realOn = HasRealQuestNow()
-		if realOn then
-			_questLostAt = nil
-			if st and st.active then
-				st.sawRealUI = true
-				st.lastRealAt = tick()
-			end
-			return true
-		end
-		if st and st.active then
-			if st.sawRealUI then
-				_questLostAt = _questLostAt or tick()
-				if tick() - _questLostAt < 1.5 then
-					return true
-				end
-				st.active = false
-				return false
-			end
-			if (st.kills or 0) < (st.required or 6) and (tick() - (st.lastProgressAt or st.startedAt or tick())) < 90 then
-				return true
-			end
-			st.active = false
-			return false
-		end
-		return false
-	end
-
-	function GetQuestText()
-		local pg = lp and lp:FindFirstChild("PlayerGui")
-		if not pg then
-			return ""
-		end
-		local parts = {}
-		for _, mainName in ipairs({ "Main", "Main (minimal)" }) do
-			local main = pg:FindFirstChild(mainName)
-			local q = main and main:FindFirstChild("Quest")
-			if q and q.Visible then
-				for _, s in ipairs(CollectGuiTexts(q)) do
-					parts[#parts + 1] = s
-				end
-			end
-		end
-		local tr = pg:FindFirstChild("TrackedQuestFrame")
-		if tr then
-			local on = (tr:IsA("ScreenGui") and tr.Enabled) or (tr:IsA("GuiObject") and tr.Visible)
-			if on then
-				for _, s in ipairs(CollectGuiTexts(tr)) do
-					parts[#parts + 1] = s
-				end
-			end
-		end
-		return table.concat(parts, " | ")
+	function GetQuestTitle()
+		local txt = GetQuestUISignal()
+		return txt
 	end
 
 	local function GetBestLevelQuest(level)
@@ -32537,6 +32485,117 @@ TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
 		if ok and info and info.Mob then
 			return info.Mob
 		end
+	end
+
+	local function HasRealQuestNow()
+		if DontQuest() then
+			return true, "guide", ""
+		end
+		local txt, src, allTxt = GetQuestUISignal()
+		if txt ~= nil then
+			return true, src, allTxt
+		end
+		return false, nil, nil
+	end
+
+	local _questLostAt = nil
+	function HasQuest()
+		local st = getgenv().__QuestState
+		local realOn, src, allTxt = HasRealQuestNow()
+
+		if realOn then
+			_questLostAt = nil
+			if not st or not st.active then
+				local info = lp:FindFirstChild("Data") and lp.Data:FindFirstChild("Level") and GetBestLevelQuest(lp.Data.Level.Value)
+				st = {
+					active = true,
+					mob = GetNameDoubleQuest() or (info and info.Mob),
+					required = (info and tonumber(info.Count)) or 6,
+					kills = 0,
+					startedAt = tick(),
+					lastProgressAt = tick(),
+					sawMainOrGuide = (src == "guide" or src == "main"),
+					sawTrackedOnly = (src == "tracked"),
+					lastRealAt = tick(),
+					uiProgress = 0,
+				}
+				getgenv().__QuestState = st
+			end
+			if src == "guide" or src == "main" then
+				st.sawMainOrGuide = true
+			else
+				st.sawTrackedOnly = true
+			end
+			st.lastRealAt = tick()
+			if allTxt then
+				local curStr, reqStr = allTxt:match("(%d+)%s*/%s*(%d+)")
+				local curN, reqN = tonumber(curStr), tonumber(reqStr)
+				if curN and reqN and reqN > 1 and reqN <= 30 then
+					st.required = reqN
+					st.uiProgress = curN
+					if curN > (st.kills or 0) then
+						st.kills = curN
+						st.lastProgressAt = tick()
+					end
+				end
+			end
+			return true
+		end
+
+		if st and st.active then
+			if st.sawMainOrGuide then
+				_questLostAt = _questLostAt or tick()
+				if tick() - _questLostAt < 1.8 then
+					return true
+				end
+				if getgenv().DebugFarmLevel then
+					print("[QuestDone] Main/Guide closed | kills=", st.kills, "/", st.required)
+				end
+				st.active = false
+				return false
+			end
+
+			if (st.kills or 0) < (st.required or 6) then
+				if tick() - (st.lastProgressAt or st.startedAt or tick()) < 90 then
+					return true
+				end
+			end
+
+			if getgenv().DebugFarmLevel then
+				print("[QuestDone] Kill count or timeout | kills=", st.kills, "/", st.required)
+			end
+			st.active = false
+			return false
+		end
+
+		return false
+	end
+
+	function GetQuestText()
+		local pg = lp and lp:FindFirstChild("PlayerGui")
+		if not pg then
+			return ""
+		end
+		local parts = {}
+		for _, mainName in ipairs({ "Main", "Main (minimal)" }) do
+			local main = pg:FindFirstChild(mainName)
+			local q = main and main:FindFirstChild("Quest")
+			if q and q.Visible then
+				for _, s in ipairs(CollectGuiTexts(q)) do
+					parts[#parts + 1] = s
+				end
+			end
+		end
+		local tr = pg:FindFirstChild("TrackedQuestFrame")
+		if tr then
+			local on = (tr:IsA("ScreenGui") and tr.Enabled) or (tr:IsA("GuiObject") and tr.Visible)
+			if on then
+				for _, s in ipairs(CollectGuiTexts(tr)) do
+					parts[#parts + 1] = s
+				end
+			end
+		end
+		return table.concat(parts, " | ")
 	end
 
 	local function MatchMobInText(text, mobName)
@@ -32626,7 +32685,7 @@ TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
 		end
 		local arrived = SafeMoveTo(questCF, 8)
 		if arrived or (questCF.Position - hrp.Position).Magnitude <= 10 then
-			if tick() - _lastQuestTry < 0.8 then
+			if tick() - _lastQuestTry < 1.0 then
 				return
 			end
 			_lastQuestTry = tick()
@@ -32638,6 +32697,7 @@ TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
 				SafeMoveTo(questCF, 10)
 				task.wait(0.03)
 			end
+
 			local invokeDone = false
 			task.spawn(function()
 				pcall(function()
@@ -32645,15 +32705,21 @@ TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
 				end)
 				invokeDone = true
 			end)
+
 			local waitStart = tick()
-			while tick() - waitStart < 1.0 do
-				if HasRealQuestNow() or not IsFarmOn() or not StackFarm then
+			while tick() - waitStart < 2.2 do
+				if (invokeDone and HasRealQuestNow()) or not IsFarmOn() or not StackFarm then
+					break
+				end
+				if invokeDone and tick() - waitStart > 0.6 then
 					break
 				end
 				SafeMoveTo(questCF, 10)
 				task.wait(0.05)
 			end
-			if HasRealQuestNow() or invokeDone then
+
+			local realOn, src = HasRealQuestNow()
+			if realOn or invokeDone then
 				_questLostAt = nil
 				getgenv().__QuestState = {
 					active = true,
@@ -32662,8 +32728,10 @@ TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
 					kills = 0,
 					startedAt = tick(),
 					lastProgressAt = tick(),
-					sawRealUI = HasRealQuestNow(),
+					sawMainOrGuide = (src == "guide" or src == "main"),
+					sawTrackedOnly = (src == "tracked"),
 					lastRealAt = tick(),
+					uiProgress = 0,
 				}
 			end
 		end
@@ -33188,7 +33256,7 @@ TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
 					return
 				end
 				for _, e in ipairs(enemies:GetChildren()) do
-					if not watched[e] and IsMobAlive(e) and IsMobMatching(e, mobTarget) and (e.HumanoidRootPart.Position - myHrp.Position).Magnitude <= 120 then
+					if not watched[e] and IsMobAlive(e) and IsMobMatching(e, mobTarget) and (e.HumanoidRootPart.Position - myHrp.Position).Magnitude <= 45 then
 						watched[e] = true
 					end
 				end
@@ -33230,7 +33298,10 @@ TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
 		end
 	end
 
-    if not getgenv().BananaCatMainLoop then
+
+
+
+if not getgenv().BananaCatMainLoop then
 	getgenv().BananaCatMainLoop = true
 	lastHopTick = tick()
 	lastFruitTick = tick()
@@ -33379,5 +33450,7 @@ end)
 	end)
 end
 
-	print("[QHuyHubFix] Auto Farm Level v4 Loaded!")
+
+
+	print("[QHuyHubFix] Auto Farm Level v5 Loaded!")
 end)()
