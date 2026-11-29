@@ -1,3 +1,5 @@
+--// QHUY HUB - FLUENT GLASS UI & ANIMATION (360 AVATAR FIXED • DEVICE MODAL • NO EMOJI • DYNAMIC ISLAND)
+
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -37,30 +39,32 @@ for _, name in ipairs({ "Nousigi Hub GUI", "Nousigi Hub Notification", "Nousigi 
 end
 
 env.Nousigi = true
-env.UIToggled = true
+env.UIToggled = false
 env.ReadyForGuiLoaded = false
 
 ------------------------------------------------------------------------
--- CẤU HÌNH LIVE (CHỈNH TRONG TAB CÀI ĐẶT)
+-- CẤU HÌNH FLUENT GLASS & ANIMATION (CHỈNH LIVE TRONG CÀI ĐẶT)
 ------------------------------------------------------------------------
 local Config = {
-	AccentColor = Color3.fromRGB(225, 29, 72), -- Đỏ QHuy Hub (#E11D48)
-	BgColor = Color3.fromRGB(9, 9, 12),
-	CardColor = Color3.fromRGB(18, 18, 24),
-	CardHover = Color3.fromRGB(26, 24, 33),
-	ElementColor = Color3.fromRGB(24, 24, 32),
-	StrokeColor = Color3.fromRGB(38, 38, 48),
-	TextMain = Color3.fromRGB(245, 245, 248),
-	TextMuted = Color3.fromRGB(145, 148, 162),
+	DeviceMode = "Strong", -- "Strong" (Fluent Glass + Avatar 3D) | "Weak" (Nhẹ + Avatar 2D)
+	AccentColor = Color3.fromRGB(225, 36, 78),
+	BgColor = Color3.fromRGB(10, 11, 16),
+	CardColor = Color3.fromRGB(19, 21, 30),
+	CardHover = Color3.fromRGB(28, 30, 42),
+	ElementColor = Color3.fromRGB(25, 27, 38),
+	StrokeColor = Color3.fromRGB(52, 56, 74),
+	TextMain = Color3.fromRGB(244, 246, 252),
+	TextMuted = Color3.fromRGB(152, 158, 176),
 
 	MainRadius = 22,
 	CardRadius = 14,
-	BgTransparency = 0.03,
-	CardTransparency = 0.05,
+	BgTransparency = 0.08,
+	CardTransparency = 0.14,
 	UIScale = 1.0,
 
 	AnimSpeed = 1.0,
 	AnimStyle = Enum.EasingStyle.Quint,
+	EnableGlow = true,
 	EnableIntro = true,
 	EnableIsland = true,
 	ToggleKey = Enum.KeyCode.LeftControl,
@@ -96,7 +100,7 @@ env.UIColor = {
 	["Dropdown Selected Check Color"] = Config.AccentColor,
 	["Textbox Highlight Color"] = Config.AccentColor,
 	["Box Highlight Color"] = Config.AccentColor,
-	["Slider Line Color"] = Color3.fromRGB(50, 50, 62),
+	["Slider Line Color"] = Color3.fromRGB(54, 58, 76),
 	["Slider Highlight Color"] = Config.AccentColor,
 	["Tween Animation 1 Speed"] = 0.2,
 	["Tween Animation 2 Speed"] = 0.22,
@@ -110,6 +114,7 @@ local LiveTheme = {
 	MainCorners = {},
 	CardCorners = {},
 	CardFrames = {},
+	GlowObjects = {},
 }
 
 local function registerAccent(obj, prop)
@@ -167,11 +172,30 @@ local function addStroke(parent, color, thickness, transparency)
 	}, parent)
 end
 
+-- Viền kính Fluent Glass Specular (sáng nhẹ góc trên trái, dịu dần góc dưới phải)
+local function addGlassStroke(parent, thickness, transparency)
+	local st = addStroke(parent, Color3.fromRGB(255, 255, 255), thickness or 1.1, transparency or 0.72)
+	create("UIGradient", {
+		Rotation = 45,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(140, 148, 175)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(45, 48, 65)),
+		}),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.2),
+			NumberSequenceKeypoint.new(0.5, 0.72),
+			NumberSequenceKeypoint.new(1, 0.35),
+		}),
+	}, st)
+	return st
+end
+
 local function tween(obj, baseTime, props, style, dir)
 	if not obj or not obj.Parent then
 		return nil
 	end
-	local duration = math.max(0.04, (baseTime or 0.2) / math.max(Config.AnimSpeed, 0.2))
+	local duration = math.max(0.04, (baseTime or 0.22) / math.max(Config.AnimSpeed, 0.2))
 	local info = TweenInfo.new(duration, style or Config.AnimStyle, dir or Enum.EasingDirection.Out)
 	local ok, t = pcall(function()
 		return TweenService:Create(obj, info, props)
@@ -183,7 +207,6 @@ local function tween(obj, baseTime, props, style, dir)
 	return nil
 end
 
--- Kéo thả an toàn: KHÔNG gắn input.Changed lên MouseButton1 toàn cục -> KHÔNG BAO GIỜ trigger khi bấm chỗ khác
 local function makeDraggable(dragHandle, targetFrame)
 	local dragging = false
 	local dragStart, startPos
@@ -227,7 +250,7 @@ local function makeDraggable(dragHandle, targetFrame)
 end
 
 ------------------------------------------------------------------------
--- VECTOR ICONS TỰ VẼ BẰNG FRAME (KHÔNG EMOJI)
+-- VECTOR ICONS TỰ VẼ BẰNG FRAME (0 EMOJI)
 ------------------------------------------------------------------------
 local function drawCloseIcon(parent, zIndex, color)
 	local holder = create("Frame", {
@@ -354,8 +377,7 @@ local function drawBarsBadgeIcon(parent, zIndex)
 		BackgroundTransparency = 1,
 		ZIndex = zIndex,
 	}, parent)
-	local widths = { 14, 10, 12 }
-	for idx, w in ipairs(widths) do
+	for idx, w in ipairs({ 14, 10, 12 }) do
 		local bar = create("Frame", {
 			Position = UDim2.new(0, 0, 0, (idx - 1) * 4.5),
 			Size = UDim2.new(0, w, 0, 2),
@@ -438,7 +460,7 @@ local MainGui = create("ScreenGui", {
 	IgnoreGuiInset = true,
 	ResetOnSpawn = false,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-	Enabled = true,
+	Enabled = false,
 }, GuiParent)
 
 local NotiGui = create("ScreenGui", {
@@ -458,27 +480,28 @@ local BtnGui = create("ScreenGui", {
 }, GuiParent)
 
 ------------------------------------------------------------------------
--- DYNAMIC ISLAND (GIỮ NGUYÊN Ở ĐỈNH MÀN HÌNH, KHÔNG EMOJI)
+-- DYNAMIC ISLAND (GIỮ NGUYÊN Ở ĐỈNH MÀN HÌNH, FLUENT GLASS)
 ------------------------------------------------------------------------
 local IslandBtn = create("TextButton", {
 	Name = "DynamicIsland",
 	AnchorPoint = Vector2.new(0.5, 0),
 	Position = UDim2.new(0.5, 0, 0, 10),
 	Size = UDim2.new(0, 134, 0, 32),
-	BackgroundColor3 = Color3.fromRGB(5, 5, 8),
+	BackgroundColor3 = Color3.fromRGB(7, 8, 12),
+	BackgroundTransparency = 0.08,
 	Text = "",
 	AutoButtonColor = false,
 	ClipsDescendants = true,
 	ZIndex = 100,
 }, NotiGui)
 create("UICorner", { CornerRadius = UDim.new(0, 22) }, IslandBtn)
-addStroke(IslandBtn, Color3.fromRGB(36, 36, 44), 1, 0.2)
+addGlassStroke(IslandBtn, 1, 0.55)
 
 local IslandDot = create("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.new(0.5, 0, 0.5, 0),
 	Size = UDim2.new(0, 42, 0, 5),
-	BackgroundColor3 = Color3.fromRGB(36, 36, 46),
+	BackgroundColor3 = Color3.fromRGB(54, 58, 74),
 	BorderSizePixel = 0,
 	ZIndex = 101,
 }, IslandBtn)
@@ -495,7 +518,7 @@ local IslandIconBox = create("Frame", {
 	AnchorPoint = Vector2.new(0, 0.5),
 	Position = UDim2.new(0, 14, 0.5, 0),
 	Size = UDim2.new(0, 42, 0, 42),
-	BackgroundColor3 = Color3.fromRGB(22, 22, 28),
+	BackgroundColor3 = Color3.fromRGB(22, 24, 34),
 	ZIndex = 103,
 }, IslandContent)
 create("UICorner", { CornerRadius = UDim.new(0, 12) }, IslandIconBox)
@@ -629,19 +652,20 @@ function UILib.CreateNoti(arg, _force)
 end
 
 ------------------------------------------------------------------------
--- NÚT ICON NỔI QH (KÉO THẢ + CHỈ BẤM VÀO NÚT NÀY MỚI BẬT/TẮT UI)
+-- NÚT ICON NỔI QH (CHỈ HIỆN SAU KHI CHỌN THIẾT BỊ)
 ------------------------------------------------------------------------
 local ToggleIconFrame = create("Frame", {
 	Name = "ToggleIconButton",
 	AnchorPoint = Vector2.new(0.5, 0),
 	Position = UDim2.new(0.5, 0, 0, 56),
 	Size = UDim2.new(0, 52, 0, 52),
-	BackgroundColor3 = Color3.fromRGB(14, 14, 18),
-	Visible = true,
+	BackgroundColor3 = Color3.fromRGB(16, 18, 26),
+	BackgroundTransparency = 0.08,
+	Visible = false,
 	ZIndex = 90,
 }, BtnGui)
-create("UICorner", { CornerRadius = UDim.new(0, 14) }, ToggleIconFrame)
-addStroke(ToggleIconFrame, Color3.fromRGB(55, 55, 66), 1.5, 0.1)
+create("UICorner", { CornerRadius = UDim.new(0, 15) }, ToggleIconFrame)
+addGlassStroke(ToggleIconFrame, 1.3, 0.45)
 
 local ToggleIconInner = create("TextButton", {
 	Size = UDim2.new(1, 0, 1, 0),
@@ -691,7 +715,7 @@ function UILib.DestroyUI()
 end
 
 ------------------------------------------------------------------------
--- CREATE MAIN
+-- CREATE MAIN (FLUENT GLASS UI + DEVICE MODAL + 360 AVATAR FIXED)
 ------------------------------------------------------------------------
 function UILib.CreateMain(mainArgs)
 	mainArgs = mainArgs or {}
@@ -708,11 +732,62 @@ function UILib.CreateMain(mainArgs)
 		BackgroundColor3 = Config.BgColor,
 		BackgroundTransparency = Config.BgTransparency,
 		ClipsDescendants = true,
-		Visible = true,
+		Visible = false,
 		ZIndex = 10,
 	}, MainGui)
 	addCorner(MainWindow, Config.MainRadius, true)
-	addStroke(MainWindow, Color3.fromRGB(36, 36, 44), 1.5, 0)
+	addGlassStroke(MainWindow, 1.4, 0.5)
+
+	-- Lớp ánh sáng Fluent Glass Acrylic Ambient (bật/tắt theo DeviceMode & Settings)
+	local GlassGradient = create("UIGradient", {
+		Rotation = 135,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+			ColorSequenceKeypoint.new(0.45, Color3.fromRGB(215, 220, 235)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(165, 170, 195)),
+		}),
+	}, MainWindow)
+
+	local TopGlow = create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.35, 0, -0.26, 0),
+		Size = UDim2.new(0.75, 0, 0.55, 0),
+		BackgroundTransparency = 0.89,
+		BorderSizePixel = 0,
+		ZIndex = 11,
+	}, MainWindow)
+	create("UICorner", { CornerRadius = UDim.new(1, 0) }, TopGlow)
+	registerAccent(TopGlow, "BackgroundColor3")
+	table.insert(LiveTheme.GlowObjects, TopGlow)
+
+	local BottomGlow = create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.78, 0, 1.25, 0),
+		Size = UDim2.new(0.65, 0, 0.5, 0),
+		BackgroundColor3 = Color3.fromRGB(70, 110, 220),
+		BackgroundTransparency = 0.93,
+		BorderSizePixel = 0,
+		ZIndex = 11,
+	}, MainWindow)
+	create("UICorner", { CornerRadius = UDim.new(1, 0) }, BottomGlow)
+	table.insert(LiveTheme.GlowObjects, BottomGlow)
+
+	-- Ánh sáng kính Specular ở mép trên cùng
+	local TopGlassHighlight = create("Frame", {
+		Size = UDim2.new(1, 0, 0, 1),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0.72,
+		BorderSizePixel = 0,
+		ZIndex = 30,
+	}, MainWindow)
+	create("UIGradient", {
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.2, 0.1),
+			NumberSequenceKeypoint.new(0.8, 0.1),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+	}, TopGlassHighlight)
 
 	local MainUIScale = create("UIScale", { Scale = Config.UIScale }, MainWindow)
 
@@ -726,43 +801,45 @@ function UILib.CreateMain(mainArgs)
 	end
 	updateResponsiveScale()
 
-	local TopGlow = create("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, -0.25, 0),
-		Size = UDim2.new(0.9, 0, 0.55, 0),
-		BackgroundTransparency = 0.91,
-		BorderSizePixel = 0,
-		ZIndex = 11,
-	}, MainWindow)
-	create("UICorner", { CornerRadius = UDim.new(1, 0) }, TopGlow)
-	registerAccent(TopGlow, "BackgroundColor3")
-
-	-- Intro Overlay
+	-- Intro Overlay Fluent Glass
 	local IntroOverlay = create("Frame", {
 		Name = "IntroOverlay",
 		Size = UDim2.new(1, 0, 1, 0),
-		BackgroundColor3 = Color3.fromRGB(5, 5, 8),
+		BackgroundColor3 = Color3.fromRGB(6, 7, 11),
 		Visible = false,
 		ZIndex = 80,
 	}, MainWindow)
 
 	local IntroBrand = create("TextLabel", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.47, 0),
+		Position = UDim2.new(0.5, 0, 0.46, 0),
 		Size = UDim2.new(0.9, 0, 0, 56),
 		BackgroundTransparency = 1,
 		RichText = true,
 		Text = 'QHUY <font color="#E11D48">HUB</font>',
 		Font = Enum.Font.GothamBlack,
-		TextSize = 46,
+		TextSize = 48,
 		TextColor3 = Color3.new(1, 1, 1),
+		TextTransparency = 1,
+		ZIndex = 82,
+	}, IntroOverlay)
+
+	local IntroSub = create("TextLabel", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.54, 0),
+		Size = UDim2.new(0.8, 0, 0, 20),
+		BackgroundTransparency = 1,
+		Text = "FLUENT GLASS INTERFACE",
+		Font = Enum.Font.GothamBold,
+		TextSize = 11,
+		TextColor3 = Config.TextMuted,
 		TextTransparency = 1,
 		ZIndex = 82,
 	}, IntroOverlay)
 
 	local IntroLine = create("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.56, 0),
+		Position = UDim2.new(0.5, 0, 0.59, 0),
 		Size = UDim2.new(0, 0, 0, 3),
 		BorderSizePixel = 0,
 		ZIndex = 82,
@@ -771,7 +848,7 @@ function UILib.CreateMain(mainArgs)
 	registerAccent(IntroLine, "BackgroundColor3")
 
 	--------------------------------------------------------------------
-	-- HEADER BAR
+	-- HEADER BAR (CHỈ CÒN: TRANG CHỦ | TRANG | CÀI ĐẶT)
 	--------------------------------------------------------------------
 	local Header = create("Frame", {
 		Name = "Header",
@@ -790,11 +867,12 @@ function UILib.CreateMain(mainArgs)
 	local BrandIcon = create("Frame", {
 		Size = UDim2.new(0, 36, 0, 36),
 		Position = UDim2.new(0, 0, 0.5, -18),
-		BackgroundColor3 = Color3.fromRGB(22, 22, 28),
+		BackgroundColor3 = Color3.fromRGB(22, 24, 34),
+		BackgroundTransparency = 0.15,
 		ZIndex = 22,
 	}, BrandBox)
 	create("UICorner", { CornerRadius = UDim.new(0, 10) }, BrandIcon)
-	addStroke(BrandIcon, Color3.fromRGB(50, 50, 60), 1, 0)
+	addGlassStroke(BrandIcon, 1.1, 0.5)
 	create("TextLabel", {
 		Size = UDim2.new(1, 0, 1, 0),
 		BackgroundTransparency = 1,
@@ -833,24 +911,26 @@ function UILib.CreateMain(mainArgs)
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -20, 0.5, 2),
 		Size = UDim2.new(0, 32, 0, 32),
-		BackgroundColor3 = Color3.fromRGB(22, 22, 28),
+		BackgroundColor3 = Color3.fromRGB(22, 24, 34),
+		BackgroundTransparency = 0.2,
 		Text = "",
 		AutoButtonColor = false,
 		ZIndex = 22,
 	}, Header)
 	create("UICorner", { CornerRadius = UDim.new(1, 0) }, CloseBtn)
-	addStroke(CloseBtn, Config.StrokeColor, 1, 0.2)
+	addGlassStroke(CloseBtn, 1, 0.55)
 	drawCloseIcon(CloseBtn, 23, Config.TextMuted)
 
 	local NavPill = create("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -62, 0.5, 2),
-		Size = UDim2.new(0, 354, 0, 38),
-		BackgroundColor3 = Color3.fromRGB(16, 16, 21),
+		Size = UDim2.new(0, 266, 0, 38),
+		BackgroundColor3 = Color3.fromRGB(16, 18, 26),
+		BackgroundTransparency = 0.18,
 		ZIndex = 22,
 	}, Header)
 	create("UICorner", { CornerRadius = UDim.new(1, 0) }, NavPill)
-	addStroke(NavPill, Color3.fromRGB(36, 36, 44), 1, 0)
+	addGlassStroke(NavPill, 1, 0.55)
 
 	create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
@@ -875,10 +955,10 @@ function UILib.CreateMain(mainArgs)
 		Position = UDim2.new(0, 22, 1, -7),
 		Size = UDim2.new(0.6, 0, 0, 16),
 		BackgroundTransparency = 1,
-		Text = "v20.1.5 Sec2 - QHuy Hub Series",
+		Text = "v20.1.5 Sec2 - QHuy Hub Fluent",
 		Font = Enum.Font.Code,
 		TextSize = 11,
-		TextColor3 = Color3.fromRGB(100, 102, 114),
+		TextColor3 = Color3.fromRGB(108, 112, 128),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 20,
 	}, MainWindow)
@@ -891,13 +971,13 @@ function UILib.CreateMain(mainArgs)
 		Text = "[LeftControl] Tắt / Mở UI",
 		Font = Enum.Font.GothamMedium,
 		TextSize = 11,
-		TextColor3 = Color3.fromRGB(115, 118, 130),
+		TextColor3 = Color3.fromRGB(122, 126, 142),
 		TextXAlignment = Enum.TextXAlignment.Right,
 		ZIndex = 20,
 	}, MainWindow)
 
 	--------------------------------------------------------------------
-	-- QUẢN LÝ CHUYỂN TAB
+	-- QUẢN LÝ CHUYỂN TAB (TrangChu | Trang | CaiDat | DetailPage)
 	--------------------------------------------------------------------
 	local Pages = {}
 	local NavButtons = {}
@@ -923,8 +1003,8 @@ function UILib.CreateMain(mainArgs)
 		for name, f in pairs(Pages) do
 			if name == viewName then
 				f.Visible = true
-				f.Position = UDim2.new(0, 0, 0, 14)
-				tween(f, 0.24, { Position = UDim2.new(0, 0, 0, 0) })
+				f.Position = UDim2.new(0, 0, 0, 16)
+				tween(f, 0.28, { Position = UDim2.new(0, 0, 0, 0) })
 			else
 				f.Visible = false
 			end
@@ -933,19 +1013,19 @@ function UILib.CreateMain(mainArgs)
 		for tabKey, btn in pairs(NavButtons) do
 			local isActive = (tabKey == activeTab)
 			if isActive then
-				tween(btn, 0.2, { BackgroundColor3 = Config.AccentColor, BackgroundTransparency = 0 })
+				tween(btn, 0.24, { BackgroundColor3 = Config.AccentColor, BackgroundTransparency = 0 }, Enum.EasingStyle.Back)
 				btn.TextColor3 = Color3.new(1, 1, 1)
 			else
-				tween(btn, 0.2, { BackgroundColor3 = Color3.fromRGB(28, 28, 35), BackgroundTransparency = 1 })
+				tween(btn, 0.2, { BackgroundColor3 = Color3.fromRGB(28, 30, 40), BackgroundTransparency = 1 })
 				btn.TextColor3 = Config.TextMuted
 			end
 		end
 	end
 
+	-- Chỉ còn 3 nút: Trang Chủ | Trang | Cài Đặt (đã xóa Giới Thiệu)
 	for _, item in ipairs({
 		{ key = "TrangChu", label = "Trang Chủ", width = 88 },
-		{ key = "Trang", label = "Trang", width = 70 },
-		{ key = "GioiThieu", label = "Giới Thiệu", width = 90 },
+		{ key = "Trang", label = "Trang", width = 76 },
 		{ key = "CaiDat", label = "Cài Đặt", width = 84 },
 	}) do
 		local btn = create("TextButton", {
@@ -967,33 +1047,18 @@ function UILib.CreateMain(mainArgs)
 	end
 
 	--------------------------------------------------------------------
-	-- VIEW 1: TRANG CHỦ (KHUNG PLAYER + AVATAR 3D XOAY 360° + TẠO NHANH)
+	-- VIEW 1: TRANG CHỦ (KHUNG PLAYER + AVATAR 360° FIX TÓC BAY + TẠO NHANH)
 	--------------------------------------------------------------------
 	local HomePage = createView("TrangChu")
 
-	create("TextLabel", {
-		AnchorPoint = Vector2.new(0.5, 0.42),
-		Position = UDim2.new(0.52, 0, 0.36, 0),
-		Size = UDim2.new(0.95, 0, 0, 120),
-		BackgroundTransparency = 1,
-		Text = "QHUY HUB",
-		Font = Enum.Font.GothamBlack,
-		TextSize = 112,
-		TextColor3 = Color3.fromRGB(160, 18, 42),
-		TextTransparency = 0.87,
-		ZIndex = 16,
-	}, HomePage)
-
-	-- Khung đầu Home: PLAYER (bên trái & giữa hiển thị Player Card + Avatar 360 độ)
 	local PlayerCard = registerCard(create("Frame", {
 		Position = UDim2.new(0, 26, 0, 12),
 		Size = UDim2.new(1, -52, 0, 265),
 		ZIndex = 18,
 	}, HomePage))
 	addCorner(PlayerCard, Config.CardRadius)
-	addStroke(PlayerCard, Config.StrokeColor, 1, 0.12)
+	addGlassStroke(PlayerCard, 1.15, 0.45)
 
-	-- Bên trái trong khung Player: Chào mừng + Tên Player + Thông số + Nút mở nhanh
 	local PlayerInfoCol = create("Frame", {
 		Position = UDim2.new(0, 22, 0, 18),
 		Size = UDim2.new(1, -290, 1, -36),
@@ -1004,7 +1069,7 @@ function UILib.CreateMain(mainArgs)
 	create("TextLabel", {
 		Size = UDim2.new(1, 0, 0, 16),
 		BackgroundTransparency = 1,
-		Text = "PLAYER PROFILE",
+		Text = "PLAYER",
 		Font = Enum.Font.GothamBold,
 		TextSize = 11,
 		TextColor3 = Config.TextMuted,
@@ -1033,12 +1098,12 @@ function UILib.CreateMain(mainArgs)
 	}, PlayerInfoCol)
 	registerAccent(HeroLine, "BackgroundColor3")
 
-	create("TextLabel", {
+	local HeroSubTxt = create("TextLabel", {
 		Position = UDim2.new(0, 40, 0, 56),
 		Size = UDim2.new(1, -40, 0, 18),
 		BackgroundTransparency = 1,
 		RichText = true,
-		Text = '<font color="#E11D48">PLAYER</font> - KÉO AVATAR ĐỂ XOAY 360 ĐỘ',
+		Text = '<font color="#E11D48">FLUENT GLASS</font> - KÉO AVATAR ĐỂ XOAY 360 ĐỘ',
 		Font = Enum.Font.GothamBold,
 		TextSize = 11,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -1046,7 +1111,7 @@ function UILib.CreateMain(mainArgs)
 		ZIndex = 20,
 	}, PlayerInfoCol)
 
-	local PlayerNameLbl = create("TextLabel", {
+	create("TextLabel", {
 		Position = UDim2.new(0, 0, 0, 90),
 		Size = UDim2.new(1, 0, 0, 24),
 		BackgroundTransparency = 1,
@@ -1092,6 +1157,7 @@ function UILib.CreateMain(mainArgs)
 		TextSize = 12,
 		TextColor3 = Color3.new(1, 1, 1),
 		AutoButtonColor = false,
+		ClipsDescendants = true,
 		ZIndex = 20,
 	}, PlayerInfoCol)
 	create("UICorner", { CornerRadius = UDim.new(0, 10) }, OpenAllPagesBtn)
@@ -1100,33 +1166,47 @@ function UILib.CreateMain(mainArgs)
 		switchView("Trang", "Trang")
 	end)
 
-	-- Bên phải trong khung Player: Avatar Player 3D xoay 360 độ
+	-- Khung Avatar Player (3D cho Máy Mạnh / 2D Thumbnail cho Máy Yếu)
 	local AvatarBox = create("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -18, 0.5, 0),
 		Size = UDim2.new(0, 235, 1, -28),
-		BackgroundColor3 = Color3.fromRGB(12, 12, 17),
+		BackgroundColor3 = Color3.fromRGB(12, 13, 20),
+		BackgroundTransparency = 0.15,
 		ClipsDescendants = true,
 		ZIndex = 19,
 	}, PlayerCard)
 	addCorner(AvatarBox, Config.CardRadius)
-	local AvatarStroke = addStroke(AvatarBox, Config.AccentColor, 1.2, 0.45)
+	local AvatarStroke = addStroke(AvatarBox, Config.AccentColor, 1.2, 0.35)
 	table.insert(LiveTheme.AccentStrokes, AvatarStroke)
 
 	local AvatarViewport = create("ViewportFrame", {
 		Size = UDim2.new(1, 0, 1, -24),
 		BackgroundTransparency = 1,
-		Ambient = Color3.fromRGB(165, 165, 180),
-		LightColor = Color3.fromRGB(255, 240, 245),
+		ClipsDescendants = true,
+		Ambient = Color3.fromRGB(175, 178, 195),
+		LightColor = Color3.fromRGB(255, 245, 250),
 		LightDirection = Vector3.new(-1, -1, -1),
 		ZIndex = 20,
 	}, AvatarBox)
 
 	local AvatarWorld = create("WorldModel", {}, AvatarViewport)
-	local AvatarCam = create("Camera", { FieldOfView = 38 }, AvatarViewport)
+	local AvatarCam = create("Camera", { FieldOfView = 34 }, AvatarViewport)
 	AvatarViewport.CurrentCamera = AvatarCam
 
-	create("TextLabel", {
+	-- Avatar 2D cho chế độ Máy Yếu
+	local Avatar2D = create("ImageLabel", {
+		AnchorPoint = Vector2.new(0.5, 0.45),
+		Position = UDim2.new(0.5, 0, 0.45, 0),
+		Size = UDim2.new(0, 150, 0, 150),
+		BackgroundColor3 = Color3.fromRGB(20, 22, 32),
+		Visible = false,
+		ZIndex = 20,
+	}, AvatarBox)
+	create("UICorner", { CornerRadius = UDim.new(1, 0) }, Avatar2D)
+	addGlassStroke(Avatar2D, 1.5, 0.4)
+
+	local AvatarFooterLbl = create("TextLabel", {
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -6),
 		Size = UDim2.new(1, -12, 0, 16),
@@ -1139,13 +1219,14 @@ function UILib.CreateMain(mainArgs)
 	}, AvatarBox)
 
 	local avatarCenter = Vector3.new(0, 0, 0)
-	local avatarCamDist = 5.6
+	local avatarCamDist = 6.2
 	local avatarYaw = 0
 	local draggingAvatar = false
 	local avatarDragLastX = 0
+	local avatarLoaded3D = false
 
 	AvatarBox.InputBegan:Connect(function(inp)
-		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+		if Config.DeviceMode == "Strong" and (inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) then
 			draggingAvatar = true
 			avatarDragLastX = inp.Position.X
 		end
@@ -1163,39 +1244,140 @@ function UILib.CreateMain(mainArgs)
 		end
 	end)
 
-	task.spawn(function()
+	-- FIX TRIỆT ĐỂ AVATAR BỊ BAY TÓC / PHỤ KIỆN:
+	-- Chỉ Anchor duy nhất HumanoidRootPart, mọi khớp Motor6D & AccessoryWeld của tóc/mũ giữ nguyên để gắn chặt vào đầu!
+	local function loadPlayerAvatars()
 		if not LocalPlayer then
 			return
 		end
-		local model
-		local ok, res = pcall(function()
-			return Players:CreateHumanoidModelFromUserId(LocalPlayer.UserId)
+		-- Tải 2D Thumbnail cho Máy Yếu
+		task.spawn(function()
+			local okImg, thumb = pcall(function()
+				return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.AvatarBust, Enum.ThumbnailSize.Size420x420)
+			end)
+			if okImg and thumb and Avatar2D.Parent then
+				Avatar2D.Image = thumb
+			end
 		end)
-		if ok and res then
-			model = res
-		elseif LocalPlayer.Character then
-			local prevArch = LocalPlayer.Character.Archivable
-			LocalPlayer.Character.Archivable = true
-			model = LocalPlayer.Character:Clone()
-			LocalPlayer.Character.Archivable = prevArch
-		end
-		if not model or not AvatarWorld.Parent then
+
+		-- Tải 3D Rig cho Máy Mạnh (không bao giờ tách tóc!)
+		if avatarLoaded3D then
 			return
 		end
-		for _, d in ipairs(model:GetDescendants()) do
-			if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Sound") then
-				d:Destroy()
-			elseif d:IsA("BasePart") then
-				d.Anchored = true
-				d.CanCollide = false
+		avatarLoaded3D = true
+		task.spawn(function()
+			for _, ch in ipairs(AvatarWorld:GetChildren()) do
+				ch:Destroy()
+			end
+			local model
+			local ok, res = pcall(function()
+				return Players:CreateHumanoidModelFromUserId(LocalPlayer.UserId)
+			end)
+			if ok and res then
+				model = res
+			elseif LocalPlayer.Character then
+				local prevArch = LocalPlayer.Character.Archivable
+				LocalPlayer.Character.Archivable = true
+				model = LocalPlayer.Character:Clone()
+				LocalPlayer.Character.Archivable = prevArch
+			end
+			if not model or not AvatarWorld.Parent then
+				avatarLoaded3D = false
+				return
+			end
+
+			for _, d in ipairs(model:GetDescendants()) do
+				if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Sound") or d:IsA("ForceField") then
+					d:Destroy()
+				end
+			end
+
+			local hum = model:FindFirstChildOfClass("Humanoid")
+			if hum then
+				hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+				hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+				hum.PlatformStand = true
+			end
+
+			-- Đưa vào WorldModel trước khi Pivot để khớp AccessoryWeld hoạt động đồng bộ
+			model.Parent = AvatarWorld
+			local hrp = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso") or model.PrimaryPart
+			local head = model:FindFirstChild("Head")
+
+			-- KHÔNG Anchor tóc/phụ kiện/chân tay; CHỈ Anchor HumanoidRootPart!
+			for _, d in ipairs(model:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.CanCollide = false
+					d.Anchored = (d == hrp)
+					d.AssemblyLinearVelocity = Vector3.zero
+					d.AssemblyAngularVelocity = Vector3.zero
+					if d ~= hrp then
+						d.Massless = true
+					end
+				end
+			end
+
+			model:PivotTo(CFrame.new(0, 0, 0))
+			task.wait(0.08)
+
+			-- Kiểm tra bảo hiểm: nếu phụ kiện nào bị mất weld thì hàn chặt thẳng vào Head
+			if head then
+				for _, acc in ipairs(model:GetChildren()) do
+					if acc:IsA("Accessory") then
+						local handle = acc:FindFirstChild("Handle")
+						if handle and handle:IsA("BasePart") then
+							handle.Anchored = false
+							handle.CanCollide = false
+							handle.Massless = true
+							local hasWeld = handle:FindFirstChildOfClass("Weld") or handle:FindFirstChildOfClass("WeldConstraint")
+							if not hasWeld then
+								local att = handle:FindFirstChildOfClass("Attachment")
+								local targetAtt = att and head:FindFirstChild(att.Name)
+								if att and targetAtt then
+									handle.CFrame = head.CFrame * targetAtt.CFrame * att.CFrame:Inverse()
+								else
+									handle.CFrame = head.CFrame
+								end
+								local wc = Instance.new("WeldConstraint")
+								wc.Part0 = head
+								wc.Part1 = handle
+								wc.Parent = handle
+							end
+						end
+					end
+				end
+			end
+
+			if hrp then
+				avatarCenter = hrp.Position + Vector3.new(0, 0.35, 0)
+				avatarCamDist = 6.2
+			else
+				local cf = model:GetBoundingBox()
+				avatarCenter = cf.Position
+				avatarCamDist = 6.2
+			end
+		end)
+	end
+
+	local function applyDeviceModeVisual()
+		local isStrong = (Config.DeviceMode == "Strong")
+		AvatarViewport.Visible = isStrong
+		Avatar2D.Visible = not isStrong
+		AvatarFooterLbl.Text = isStrong and "PLAYER 360 VIEW" or "PLAYER AVATAR (NHẸ)"
+		HeroSubTxt.Text = isStrong
+			and '<font color="#E11D48">FLUENT GLASS</font> - KÉO AVATAR ĐỂ XOAY 360 ĐỘ'
+			or '<font color="#E11D48">CHẾ ĐỘ NHẸ</font> - TỐI ƯU HIỆU NĂNG'
+
+		local showGlow = isStrong and Config.EnableGlow
+		for _, g in ipairs(LiveTheme.GlowObjects) do
+			if g and g.Parent then
+				g.Visible = showGlow
 			end
 		end
-		model:PivotTo(CFrame.new(0, 0, 0))
-		model.Parent = AvatarWorld
-		local cf, size = model:GetBoundingBox()
-		avatarCenter = cf.Position
-		avatarCamDist = math.max(size.Y * 1.35, 5.4)
-	end)
+		if isStrong then
+			loadPlayerAvatars()
+		end
+	end
 
 	-- TẠO NHANH (4 thẻ dưới đáy Trang Chủ)
 	create("TextLabel", {
@@ -1222,7 +1404,7 @@ function UILib.CreateMain(mainArgs)
 	}, QuickRow)
 
 	--------------------------------------------------------------------
-	-- VIEW 2: TRANG (LƯỚI 3 CỘT GIỐNG 100% VIDEO + SEARCH)
+	-- VIEW 2: TRANG (LƯỚI 3 CỘT + TÌM KIẾM)
 	--------------------------------------------------------------------
 	local AllTabsPage = createView("Trang")
 
@@ -1254,11 +1436,12 @@ function UILib.CreateMain(mainArgs)
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -26, 0, 14),
 		Size = UDim2.new(0, 260, 0, 36),
-		BackgroundColor3 = Color3.fromRGB(16, 16, 22),
+		BackgroundColor3 = Color3.fromRGB(16, 18, 26),
+		BackgroundTransparency = 0.15,
 		ZIndex = 19,
 	}, AllTabsPage)
 	create("UICorner", { CornerRadius = UDim.new(1, 0) }, SearchBoxFrame)
-	addStroke(SearchBoxFrame, Config.StrokeColor, 1, 0.1)
+	addGlassStroke(SearchBoxFrame, 1, 0.5)
 
 	local SearchIconBox = create("Frame", {
 		Position = UDim2.new(0, 10, 0, 0),
@@ -1296,7 +1479,7 @@ function UILib.CreateMain(mainArgs)
 	create("UIPadding", { PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 2), PaddingRight = UDim.new(0, 4) }, CardsGridScroll)
 	create("UIGridLayout", {
 		CellSize = UDim2.new(0.333, -9, 0, 76),
-		CellPadding = UDim2.new(0, 12, 0, 12),
+		CellPadding = UDim.new(0, 12, 0, 12),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, CardsGridScroll)
 
@@ -1308,13 +1491,14 @@ function UILib.CreateMain(mainArgs)
 	local BackBtn = create("TextButton", {
 		Position = UDim2.new(0, 26, 0, 10),
 		Size = UDim2.new(0, 34, 0, 34),
-		BackgroundColor3 = Color3.fromRGB(22, 22, 28),
+		BackgroundColor3 = Color3.fromRGB(22, 24, 34),
+		BackgroundTransparency = 0.2,
 		Text = "",
 		AutoButtonColor = false,
 		ZIndex = 19,
 	}, DetailView)
 	create("UICorner", { CornerRadius = UDim.new(1, 0) }, BackBtn)
-	addStroke(BackBtn, Config.StrokeColor, 1, 0.1)
+	addGlassStroke(BackBtn, 1, 0.5)
 	drawBackArrowIcon(BackBtn, 20, Config.TextMain)
 
 	local BreadcrumbLbl = create("TextLabel", {
@@ -1345,11 +1529,12 @@ function UILib.CreateMain(mainArgs)
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -26, 0, 10),
 		Size = UDim2.new(0, 220, 0, 32),
-		BackgroundColor3 = Color3.fromRGB(16, 16, 22),
+		BackgroundColor3 = Color3.fromRGB(16, 18, 26),
+		BackgroundTransparency = 0.15,
 		ZIndex = 19,
 	}, DetailView)
 	create("UICorner", { CornerRadius = UDim.new(1, 0) }, PageSearchBoxFrame)
-	addStroke(PageSearchBoxFrame, Config.StrokeColor, 1, 0.1)
+	addGlassStroke(PageSearchBoxFrame, 1, 0.5)
 
 	local PageSearchInput = create("TextBox", {
 		Position = UDim2.new(0, 14, 0, 0),
@@ -1393,46 +1578,7 @@ function UILib.CreateMain(mainArgs)
 	end)
 
 	--------------------------------------------------------------------
-	-- VIEW 4: GIỚI THIỆU
-	--------------------------------------------------------------------
-	local InfoPage = createView("GioiThieu")
-	local InfoCard = registerCard(create("Frame", {
-		Position = UDim2.new(0, 26, 0, 12),
-		Size = UDim2.new(1, -52, 1, -24),
-		ZIndex = 18,
-	}, InfoPage))
-	addCorner(InfoCard, Config.CardRadius)
-	addStroke(InfoCard, Config.StrokeColor, 1, 0.15)
-	create("UIPadding", { PaddingTop = UDim.new(0, 22), PaddingLeft = UDim.new(0, 24), PaddingRight = UDim.new(0, 24) }, InfoCard)
-
-	create("TextLabel", {
-		Size = UDim2.new(1, 0, 0, 28),
-		BackgroundTransparency = 1,
-		RichText = true,
-		Text = 'QHUY <font color="#E11D48">HUB SERIES</font>',
-		Font = Enum.Font.GothamBlack,
-		TextSize = 22,
-		TextColor3 = Config.TextMain,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		ZIndex = 19,
-	}, InfoCard)
-
-	create("TextLabel", {
-		Position = UDim2.new(0, 0, 0, 38),
-		Size = UDim2.new(1, 0, 0, 170),
-		BackgroundTransparency = 1,
-		Text = "QHuy Hub - Tối ưu giao diện & animation\n\n- Khung Player ở Trang Chủ hiển thị Avatar 3D xoay 360 độ (hỗ trợ kéo xoay bằng tay).\n- Dynamic Island ở đỉnh màn hình cập nhật trạng thái và thông báo theo thời gian thực.\n- Hỗ trợ tìm kiếm nhanh toàn bộ tab & chức năng.\n- Tùy biến màu sắc, độ trong suốt nền/thẻ, bo góc, kích thước UI và tốc độ Animation ngay trong Cài Đặt.\n- Phím tắt: LeftControl (hoặc bấm nút QH nổi) để bật/tắt UI.",
-		Font = Enum.Font.Gotham,
-		TextSize = 13,
-		TextColor3 = Config.TextMuted,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		TextWrapped = true,
-		ZIndex = 19,
-	}, InfoCard)
-
-	--------------------------------------------------------------------
-	-- VIEW 5: CÀI ĐẶT UI & ANIMATION
+	-- VIEW 4: CÀI ĐẶT UI & ANIMATION (FLUENT GLASS)
 	--------------------------------------------------------------------
 	local SettingsPage = createView("CaiDat")
 	local SettingsCols = create("Frame", {
@@ -1450,7 +1596,7 @@ function UILib.CreateMain(mainArgs)
 		ZIndex = 19,
 	}, SettingsCols))
 	addCorner(SetLeft, Config.CardRadius)
-	addStroke(SetLeft, Config.StrokeColor, 1, 0.15)
+	addGlassStroke(SetLeft, 1, 0.5)
 	create("UIPadding", { PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 14), PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16) }, SetLeft)
 	create("UIListLayout", { Padding = UDim.new(0, 10) }, SetLeft)
 
@@ -1463,7 +1609,7 @@ function UILib.CreateMain(mainArgs)
 		ZIndex = 19,
 	}, SettingsCols))
 	addCorner(SetRight, Config.CardRadius)
-	addStroke(SetRight, Config.StrokeColor, 1, 0.15)
+	addGlassStroke(SetRight, 1, 0.5)
 	create("UIPadding", { PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 14), PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16) }, SetRight)
 	create("UIListLayout", { Padding = UDim.new(0, 10) }, SetRight)
 
@@ -1492,7 +1638,7 @@ function UILib.CreateMain(mainArgs)
 	end
 
 	--------------------------------------------------------------------
-	-- WIDGET BUILDERS CHUNG
+	-- WIDGET BUILDERS
 	--------------------------------------------------------------------
 	local function addCardHeader(parent, title, subtitle)
 		local h = create("Frame", {
@@ -1527,7 +1673,8 @@ function UILib.CreateMain(mainArgs)
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, 0, 0.5, 0),
 			Size = UDim2.new(0, 32, 0, 32),
-			BackgroundColor3 = Color3.fromRGB(48, 13, 22),
+			BackgroundColor3 = Color3.fromRGB(48, 16, 28),
+			BackgroundTransparency = 0.15,
 			ZIndex = 21,
 		}, h)
 		create("UICorner", { CornerRadius = UDim.new(1, 0) }, iconF)
@@ -1537,6 +1684,7 @@ function UILib.CreateMain(mainArgs)
 			Position = UDim2.new(0, 0, 1, 0),
 			Size = UDim2.new(1, 0, 0, 1),
 			BackgroundColor3 = Config.StrokeColor,
+			BackgroundTransparency = 0.35,
 			BorderSizePixel = 0,
 			ZIndex = 21,
 		}, h)
@@ -1601,7 +1749,7 @@ function UILib.CreateMain(mainArgs)
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, 0, 0.5, 0),
 			Size = UDim2.new(0, 44, 0, 24),
-			BackgroundColor3 = state and Config.AccentColor or Color3.fromRGB(40, 40, 48),
+			BackgroundColor3 = state and Config.AccentColor or Color3.fromRGB(42, 44, 56),
 			Text = "",
 			AutoButtonColor = false,
 			ZIndex = 21,
@@ -1623,8 +1771,8 @@ function UILib.CreateMain(mainArgs)
 				activeToggles[title] = state or nil
 				HeroActiveLbl.Text = "Chức năng đang bật: " .. countActiveToggles()
 			end
-			tween(switch, 0.2, { BackgroundColor3 = state and Config.AccentColor or Color3.fromRGB(40, 40, 48) })
-			tween(knob, 0.2, { Position = state and UDim2.new(1, -21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0) }, Enum.EasingStyle.Back)
+			tween(switch, 0.2, { BackgroundColor3 = state and Config.AccentColor or Color3.fromRGB(42, 44, 56) })
+			tween(knob, 0.22, { Position = state and UDim2.new(1, -21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0) }, Enum.EasingStyle.Back)
 			if notify and trackInIsland then
 				showIsland(title, state and "Đã bật" or "Đã tắt", true, 1.8)
 			end
@@ -1686,13 +1834,13 @@ function UILib.CreateMain(mainArgs)
 		local wrapper = create("Frame", {
 			Name = title .. "_Dropdown",
 			Size = UDim2.new(1, 0, 0, 36),
-			BackgroundColor3 = Color3.fromRGB(22, 22, 29),
-			BackgroundTransparency = 0.25,
+			BackgroundColor3 = Config.ElementColor,
+			BackgroundTransparency = 0.22,
 			ClipsDescendants = true,
 			ZIndex = 20,
 		}, parent)
 		create("UICorner", { CornerRadius = UDim.new(0, 10) }, wrapper)
-		addStroke(wrapper, Config.StrokeColor, 1, 0.35)
+		addGlassStroke(wrapper, 1, 0.58)
 
 		local headerBtn = create("TextButton", {
 			Size = UDim2.new(1, 0, 0, 36),
@@ -1741,11 +1889,12 @@ function UILib.CreateMain(mainArgs)
 		local listHolder = create("Frame", {
 			Position = UDim2.new(0, 6, 0, 38),
 			Size = UDim2.new(1, -12, 0, 165),
-			BackgroundColor3 = Color3.fromRGB(13, 13, 18),
+			BackgroundColor3 = Color3.fromRGB(13, 14, 21),
+			BackgroundTransparency = 0.1,
 			ZIndex = 21,
 		}, wrapper)
 		create("UICorner", { CornerRadius = UDim.new(0, 8) }, listHolder)
-		addStroke(listHolder, Config.StrokeColor, 1, 0.25)
+		addGlassStroke(listHolder, 1, 0.65)
 
 		local ddSearchInput = nil
 		local scrollTop = 4
@@ -1754,7 +1903,7 @@ function UILib.CreateMain(mainArgs)
 			ddSearchInput = create("TextBox", {
 				Position = UDim2.new(0, 6, 0, 5),
 				Size = UDim2.new(1, -12, 0, 24),
-				BackgroundColor3 = Color3.fromRGB(22, 22, 29),
+				BackgroundColor3 = Config.ElementColor,
 				PlaceholderText = "Tìm kiếm...",
 				PlaceholderColor3 = Config.TextMuted,
 				Text = "",
@@ -1809,8 +1958,8 @@ function UILib.CreateMain(mainArgs)
 					local itemBtn = create("TextButton", {
 						Name = string.lower(tostring(k)),
 						Size = UDim2.new(1, -4, 0, 26),
-						BackgroundColor3 = on and Color3.fromRGB(48, 14, 24) or Color3.fromRGB(22, 22, 28),
-						BackgroundTransparency = on and 0 or 0.4,
+						BackgroundColor3 = on and Color3.fromRGB(48, 16, 28) or Color3.fromRGB(24, 26, 36),
+						BackgroundTransparency = on and 0.1 or 0.4,
 						Text = "",
 						AutoButtonColor = false,
 						ZIndex = 23,
@@ -1831,7 +1980,7 @@ function UILib.CreateMain(mainArgs)
 						AnchorPoint = Vector2.new(1, 0.5),
 						Position = UDim2.new(1, -8, 0.5, 0),
 						Size = UDim2.new(0, 8, 0, 8),
-						BackgroundColor3 = on and Config.AccentColor or Color3.fromRGB(60, 64, 78),
+						BackgroundColor3 = on and Config.AccentColor or Color3.fromRGB(64, 68, 84),
 						BorderSizePixel = 0,
 						ZIndex = 24,
 					}, itemBtn)
@@ -1840,9 +1989,9 @@ function UILib.CreateMain(mainArgs)
 					itemBtn.MouseButton1Click:Connect(function()
 						on = not on
 						list[k] = on
-						itemBtn.BackgroundColor3 = on and Color3.fromRGB(48, 14, 24) or Color3.fromRGB(22, 22, 28)
-						itemBtn.BackgroundTransparency = on and 0 or 0.4
-						dot.BackgroundColor3 = on and Config.AccentColor or Color3.fromRGB(60, 64, 78)
+						itemBtn.BackgroundColor3 = on and Color3.fromRGB(48, 16, 28) or Color3.fromRGB(24, 26, 36)
+						itemBtn.BackgroundTransparency = on and 0.1 or 0.4
+						dot.BackgroundColor3 = on and Config.AccentColor or Color3.fromRGB(64, 68, 84)
 						task.spawn(fn, k, on)
 					end)
 				end
@@ -1859,7 +2008,7 @@ function UILib.CreateMain(mainArgs)
 					local box = create("Frame", {
 						Name = string.lower(sTitle),
 						Size = UDim2.new(1, -4, 0, 44),
-						BackgroundColor3 = Color3.fromRGB(20, 20, 26),
+						BackgroundColor3 = Color3.fromRGB(22, 24, 34),
 						ZIndex = 23,
 					}, ddScroll)
 					create("UICorner", { CornerRadius = UDim.new(0, 6) }, box)
@@ -1889,7 +2038,7 @@ function UILib.CreateMain(mainArgs)
 					local tr = create("TextButton", {
 						Position = UDim2.new(0, 8, 0, 28),
 						Size = UDim2.new(1, -16, 0, 6),
-						BackgroundColor3 = Color3.fromRGB(38, 38, 48),
+						BackgroundColor3 = Color3.fromRGB(40, 42, 54),
 						Text = "",
 						AutoButtonColor = false,
 						ZIndex = 24,
@@ -1955,8 +2104,8 @@ function UILib.CreateMain(mainArgs)
 							Name = string.lower(opt),
 							LayoutOrder = orderIdx or (isSelected and 0 or 999),
 							Size = UDim2.new(1, -4, 0, 26),
-							BackgroundColor3 = isSelected and Color3.fromRGB(48, 14, 24) or Color3.fromRGB(22, 22, 28),
-							BackgroundTransparency = isSelected and 0 or 0.4,
+							BackgroundColor3 = isSelected and Color3.fromRGB(48, 16, 28) or Color3.fromRGB(24, 26, 36),
+							BackgroundTransparency = isSelected and 0.1 or 0.4,
 							Text = "",
 							AutoButtonColor = false,
 							ZIndex = 23,
@@ -2135,7 +2284,7 @@ function UILib.CreateMain(mainArgs)
 		local track = create("TextButton", {
 			Position = UDim2.new(0, 0, 0, trackY),
 			Size = UDim2.new(1, 0, 0, 6),
-			BackgroundColor3 = Color3.fromRGB(36, 36, 46),
+			BackgroundColor3 = Color3.fromRGB(40, 42, 54),
 			Text = "",
 			AutoButtonColor = false,
 			ZIndex = 21,
@@ -2217,12 +2366,22 @@ function UILib.CreateMain(mainArgs)
 	end
 
 	--------------------------------------------------------------------
-	-- NẠP TAB CÀI ĐẶT UI & ANIMATION
+	-- NẠP TAB CÀI ĐẶT FLUENT GLASS & ANIMATION
 	--------------------------------------------------------------------
-	addCardHeader(SetLeft, "CÀI ĐẶT GIAO DIỆN", "Chỉnh màu sắc, độ trong suốt & bo góc")
+	addCardHeader(SetLeft, "FLUENT GLASS & THIẾT BỊ", "Chỉnh thiết bị, màu sắc, độ trong suốt & bo góc")
+
+	createDropdownWidget(SetLeft, {
+		Title = "Chế Độ Thiết Bị",
+		List = { "Máy Mạnh (Glass + 3D)", "Máy Yếu (Nhẹ + 2D)" },
+		Default = "Máy Mạnh (Glass + 3D)",
+	}, function(opt)
+		Config.DeviceMode = (opt == "Máy Mạnh (Glass + 3D)") and "Strong" or "Weak"
+		applyDeviceModeVisual()
+		showIsland("Cài Đặt", "Đã chuyển sang: " .. opt, false, 2.2)
+	end)
 
 	local accentPresets = {
-		["Đỏ QHuy Hub"] = Color3.fromRGB(225, 29, 72),
+		["Đỏ QHuy Hub"] = Color3.fromRGB(225, 36, 78),
 		["Tím Cyber"] = Color3.fromRGB(168, 85, 247),
 		["Xanh Biển"] = Color3.fromRGB(59, 130, 246),
 		["Xanh Ngọc"] = Color3.fromRGB(16, 185, 129),
@@ -2238,7 +2397,7 @@ function UILib.CreateMain(mainArgs)
 		end
 	end)
 
-	createSliderWidget(SetLeft, { Title = "Độ Trong Suốt Nền", Min = 0, Max = 0.75, Default = Config.BgTransparency, Precise = true }, function(v)
+	createSliderWidget(SetLeft, { Title = "Độ Trong Suốt Nền (Glass)", Min = 0, Max = 0.75, Default = Config.BgTransparency, Precise = true }, function(v)
 		Config.BgTransparency = v
 		MainWindow.BackgroundTransparency = v
 	end)
@@ -2271,7 +2430,7 @@ function UILib.CreateMain(mainArgs)
 		updateResponsiveScale()
 	end)
 
-	addCardHeader(SetRight, "ANIMATION & PHÍM TẮT", "Tốc độ chuyển động, Dynamic Island & Keybind")
+	addCardHeader(SetRight, "ANIMATION & ĐIỀU KHIỂN", "Tốc độ animation, ánh sáng kính & phím tắt")
 
 	createSliderWidget(SetRight, { Title = "Tốc Độ Animation", Desc = "1.0 = Mặc định | 2.0 = Nhanh gấp đôi", Min = 0.5, Max = 2.0, Default = 1.0, Precise = true }, function(v)
 		Config.AnimSpeed = v
@@ -2290,6 +2449,11 @@ function UILib.CreateMain(mainArgs)
 	}, function(opt)
 		Config.AnimStyle = easingMap[opt] or Enum.EasingStyle.Quint
 	end)
+
+	createToggleWidget(SetRight, { Title = "Bật Ánh Sáng Glass Glow", Default = true }, function(s)
+		Config.EnableGlow = s
+		applyDeviceModeVisual()
+	end, false)
 
 	createToggleWidget(SetRight, { Title = "Bật Intro Khi Mở", Default = true }, function(s)
 		Config.EnableIntro = s
@@ -2383,7 +2547,7 @@ function UILib.CreateMain(mainArgs)
 		local function updateSubTabs()
 			for key, b in pairs(subBtns) do
 				local act = (key == pageData.selectedSection)
-				tween(b, 0.18, { BackgroundColor3 = act and Config.AccentColor or Color3.fromRGB(22, 22, 28) })
+				tween(b, 0.18, { BackgroundColor3 = act and Config.AccentColor or Color3.fromRGB(22, 24, 34) })
 				b.TextColor3 = act and Color3.new(1, 1, 1) or Config.TextMuted
 			end
 			filterDetailSections()
@@ -2410,7 +2574,7 @@ function UILib.CreateMain(mainArgs)
 			local w = math.clamp(#sec.name * 7 + 26, 72, 190)
 			local sb = create("TextButton", {
 				Size = UDim2.new(0, w, 0, 28),
-				BackgroundColor3 = Color3.fromRGB(22, 22, 28),
+				BackgroundColor3 = Color3.fromRGB(22, 24, 34),
 				Text = sec.name,
 				Font = Enum.Font.GothamBold,
 				TextSize = 11,
@@ -2431,12 +2595,16 @@ function UILib.CreateMain(mainArgs)
 	end
 
 	--------------------------------------------------------------------
-	-- ĐÓNG / MỞ UI (CHỈ CTRL TRÁI, NÚT QH HOẶC NÚT X MỚI TẮT/MỞ)
+	-- ĐÓNG / MỞ UI (CHỈ CTRL TRÁI, NÚT QH HOẶC NÚT X)
 	--------------------------------------------------------------------
 	local toggleToken = 0
-	local isOpen = true
+	local isOpen = false
+	local devicePicked = false
 
 	local function setHubOpen(open)
+		if not devicePicked then
+			return
+		end
 		toggleToken += 1
 		local myToken = toggleToken
 		isOpen = open
@@ -2448,13 +2616,13 @@ function UILib.CreateMain(mainArgs)
 			MainWindow.BackgroundTransparency = 1
 			updateResponsiveScale()
 			local targetScale = MainUIScale.Scale
-			MainUIScale.Scale = targetScale * 0.9
-			tween(MainUIScale, 0.28, { Scale = targetScale }, Enum.EasingStyle.Back)
-			tween(MainWindow, 0.24, { BackgroundTransparency = Config.BgTransparency })
+			MainUIScale.Scale = targetScale * 0.88
+			tween(MainUIScale, 0.3, { Scale = targetScale }, Enum.EasingStyle.Back)
+			tween(MainWindow, 0.25, { BackgroundTransparency = Config.BgTransparency })
 		else
 			local prevScale = MainUIScale.Scale
-			tween(MainUIScale, 0.2, { Scale = prevScale * 0.9 }, Enum.EasingStyle.Quint)
-			local t = tween(MainWindow, 0.18, { BackgroundTransparency = 1 })
+			tween(MainUIScale, 0.22, { Scale = prevScale * 0.88 }, Enum.EasingStyle.Quint)
+			local t = tween(MainWindow, 0.2, { BackgroundTransparency = 1 })
 			if t then
 				t.Completed:Connect(function()
 					if toggleToken == myToken then
@@ -2479,7 +2647,6 @@ function UILib.CreateMain(mainArgs)
 		setHubOpen(false)
 	end)
 
-	-- Chỉ kích hoạt khi bấm ĐÚNG VÀO NÚT QH và không phải đang kéo
 	local wasIconDragged = makeDraggable(ToggleIconInner, ToggleIconFrame)
 	ToggleIconInner.MouseButton1Click:Connect(function()
 		if wasIconDragged() then
@@ -2488,10 +2655,9 @@ function UILib.CreateMain(mainArgs)
 		setHubOpen(not isOpen)
 	end)
 
-	-- Chỉ kích hoạt khi nhấn đúng phím LeftControl (có debounce 0.15s)
 	local lastKeyToggle = 0
 	UserInputService.InputBegan:Connect(function(input)
-		if UserInputService:GetFocusedTextBox() ~= nil then
+		if not devicePicked or UserInputService:GetFocusedTextBox() ~= nil then
 			return
 		end
 		if Config.ToggleKey and input.KeyCode == Config.ToggleKey then
@@ -2504,44 +2670,171 @@ function UILib.CreateMain(mainArgs)
 		end
 	end)
 
-	-- Vòng lặp xoay 360° Avatar Player (chỉ chạy khi đang mở Tab Trang Chủ)
+	-- Vòng lặp xoay 360° Avatar Player (chỉ chạy khi ở Tab Trang Chủ và Máy Mạnh)
 	RunService.RenderStepped:Connect(function(dt)
-		if isOpen and HomePage.Visible and AvatarWorld.Parent then
+		if isOpen and HomePage.Visible and Config.DeviceMode == "Strong" and AvatarWorld.Parent then
 			if not draggingAvatar then
 				avatarYaw += dt * 0.65
 			end
 			local camPos = Vector3.new(
 				avatarCenter.X + math.sin(avatarYaw) * avatarCamDist,
-				avatarCenter.Y + 0.6,
+				avatarCenter.Y + 0.55,
 				avatarCenter.Z + math.cos(avatarYaw) * avatarCamDist
 			)
-			AvatarCam.CFrame = CFrame.lookAt(camPos, avatarCenter + Vector3.new(0, 0.2, 0))
+			AvatarCam.CFrame = CFrame.lookAt(camPos, avatarCenter + Vector3.new(0, 0.15, 0))
 		end
 	end)
 
-	-- Chạy Intro & mở Trang Chủ ngay
-	task.spawn(function()
+	--------------------------------------------------------------------
+	-- BẢNG CHỌN THIẾT BỊ LÚC MỞ ("THIẾT BỊ CỦA BẠN": MÁY YẾU / MÁY MẠNH)
+	--------------------------------------------------------------------
+	local function runIntroAndOpenHub()
+		devicePicked = true
+		ToggleIconFrame.Visible = true
+		MainGui.Enabled = true
+		MainWindow.Visible = true
+		MainWindow.BackgroundTransparency = Config.BgTransparency
+		isOpen = true
+		env.UIToggled = true
+
+		applyDeviceModeVisual()
+
 		if Config.EnableIntro then
 			IntroOverlay.Visible = true
 			IntroOverlay.BackgroundTransparency = 0
 			IntroBrand.TextTransparency = 1
+			IntroSub.TextTransparency = 1
 			IntroLine.Size = UDim2.new(0, 0, 0, 3)
 
-			tween(IntroBrand, 0.35, { TextTransparency = 0 })
-			tween(IntroLine, 0.4, { Size = UDim2.new(0, 140, 0, 3) })
-			task.wait(0.65)
+			tween(IntroBrand, 0.36, { TextTransparency = 0 })
+			tween(IntroSub, 0.4, { TextTransparency = 0 })
+			tween(IntroLine, 0.44, { Size = UDim2.new(0, 160, 0, 3) })
+			task.wait(0.75)
 
 			tween(IntroBrand, 0.25, { TextTransparency = 1 })
+			tween(IntroSub, 0.25, { TextTransparency = 1 })
 			tween(IntroLine, 0.25, { Size = UDim2.new(0, 0, 0, 3) })
-			local fadeOut = tween(IntroOverlay, 0.3, { BackgroundTransparency = 1 })
+			local fadeOut = tween(IntroOverlay, 0.32, { BackgroundTransparency = 1 })
 			if fadeOut then
 				fadeOut.Completed:Wait()
 			else
-				task.wait(0.3)
+				task.wait(0.32)
 			end
 			IntroOverlay.Visible = false
 		end
+
 		switchView("TrangChu", "TrangChu")
+		showIsland("QHuy Hub", "Nhấn LeftControl hoặc nút QH để bật/tắt UI.", false, 3.5)
+	end
+
+	task.spawn(function()
+		local ModalDim = create("Frame", {
+			Name = "DeviceModal",
+			Size = UDim2.new(1, 0, 1, 0),
+			BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+			BackgroundTransparency = 1,
+			ZIndex = 120,
+		}, NotiGui)
+
+		local ModalBox = create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			Size = UDim2.new(0, 400, 0, 198),
+			BackgroundColor3 = Color3.fromRGB(16, 18, 26),
+			BackgroundTransparency = 0.08,
+			ZIndex = 121,
+		}, ModalDim)
+		create("UICorner", { CornerRadius = UDim.new(0, 20) }, ModalBox)
+		addGlassStroke(ModalBox, 1.3, 0.4)
+
+		local ModalScale = create("UIScale", { Scale = 0.86 }, ModalBox)
+		tween(ModalDim, 0.25, { BackgroundTransparency = 0.38 })
+		tween(ModalScale, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+
+		create("TextLabel", {
+			Position = UDim2.new(0, 24, 0, 20),
+			Size = UDim2.new(1, -48, 0, 22),
+			BackgroundTransparency = 1,
+			Text = "THIẾT BỊ CỦA BẠN",
+			Font = Enum.Font.GothamBlack,
+			TextSize = 15,
+			TextColor3 = Color3.new(1, 1, 1),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			ZIndex = 122,
+		}, ModalBox)
+
+		create("TextLabel", {
+			Position = UDim2.new(0, 24, 0, 48),
+			Size = UDim2.new(1, -48, 0, 74),
+			BackgroundTransparency = 1,
+			Text = "Máy mạnh: hiệu ứng Fluent Glass đầy đủ + Avatar Player 3D xoay 360 độ.\nMáy yếu / điện thoại: giảm ánh sáng nền, dùng Avatar 2D siêu nhẹ.\nĐổi lại được bất cứ lúc nào trong Cài Đặt.",
+			Font = Enum.Font.Gotham,
+			TextSize = 12,
+			TextColor3 = Config.TextMuted,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			TextWrapped = true,
+			ZIndex = 122,
+		}, ModalBox)
+
+		local WeakBtn = create("TextButton", {
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, -138, 1, -20),
+			Size = UDim2.new(0, 102, 0, 36),
+			BackgroundColor3 = Color3.fromRGB(32, 35, 48),
+			Text = "Máy Yếu",
+			Font = Enum.Font.GothamBold,
+			TextSize = 12,
+			TextColor3 = Color3.new(1, 1, 1),
+			AutoButtonColor = false,
+			ZIndex = 122,
+		}, ModalBox)
+		create("UICorner", { CornerRadius = UDim.new(0, 11) }, WeakBtn)
+
+		local StrongBtn = create("TextButton", {
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, -24, 1, -20),
+			Size = UDim2.new(0, 104, 0, 36),
+			BackgroundColor3 = Config.AccentColor,
+			Text = "Máy Mạnh",
+			Font = Enum.Font.GothamBold,
+			TextSize = 12,
+			TextColor3 = Color3.new(1, 1, 1),
+			AutoButtonColor = false,
+			ZIndex = 122,
+		}, ModalBox)
+		create("UICorner", { CornerRadius = UDim.new(0, 11) }, StrongBtn)
+
+		local picked = false
+		local function selectDevice(mode)
+			if picked then
+				return
+			end
+			picked = true
+			Config.DeviceMode = mode
+			tween(ModalScale, 0.22, { Scale = 0.88 })
+			tween(ModalBox, 0.22, { BackgroundTransparency = 1 })
+			local t = tween(ModalDim, 0.24, { BackgroundTransparency = 1 })
+			for _, d in ipairs(ModalBox:GetDescendants()) do
+				if d:IsA("TextLabel") or d:IsA("TextButton") then
+					tween(d, 0.18, { TextTransparency = 1 })
+				end
+			end
+			if t then
+				t.Completed:Wait()
+			else
+				task.wait(0.24)
+			end
+			ModalDim:Destroy()
+			runIntroAndOpenHub()
+		end
+
+		WeakBtn.MouseButton1Click:Connect(function()
+			selectDevice("Weak")
+		end)
+		StrongBtn.MouseButton1Click:Connect(function()
+			selectDevice("Strong")
+		end)
 	end)
 
 	env.ReadyForGuiLoaded = true
@@ -2612,13 +2905,14 @@ function UILib.CreateMain(mainArgs)
 				ZIndex = 19,
 			}, CardsGridScroll))
 			addCorner(gridCard, Config.CardRadius)
-			local gStroke = addStroke(gridCard, Config.StrokeColor, 1, 0.15)
+			local gStroke = addGlassStroke(gridCard, 1, 0.55)
 
 			local gIconBox = create("Frame", {
 				AnchorPoint = Vector2.new(0, 0.5),
 				Position = UDim2.new(0, 14, 0.5, 0),
 				Size = UDim2.new(0, 38, 0, 38),
-				BackgroundColor3 = Color3.fromRGB(48, 13, 22),
+				BackgroundColor3 = Color3.fromRGB(48, 16, 28),
+				BackgroundTransparency = 0.15,
 				ZIndex = 20,
 			}, gridCard)
 			create("UICorner", { CornerRadius = UDim.new(0, 11) }, gIconBox)
@@ -2632,7 +2926,7 @@ function UILib.CreateMain(mainArgs)
 				Text = numStr,
 				Font = Enum.Font.Code,
 				TextSize = 10,
-				TextColor3 = Color3.fromRGB(95, 98, 110),
+				TextColor3 = Color3.fromRGB(102, 106, 122),
 				TextXAlignment = Enum.TextXAlignment.Right,
 				ZIndex = 20,
 			}, gridCard)
@@ -2665,11 +2959,11 @@ function UILib.CreateMain(mainArgs)
 
 			gridCard.MouseEnter:Connect(function()
 				tween(gridCard, 0.16, { BackgroundColor3 = Config.CardHover })
-				tween(gStroke, 0.16, { Color = Config.AccentColor, Transparency = 0 })
+				tween(gStroke, 0.16, { Color = Config.AccentColor, Transparency = 0.1 })
 			end)
 			gridCard.MouseLeave:Connect(function()
 				tween(gridCard, 0.16, { BackgroundColor3 = Config.CardColor })
-				tween(gStroke, 0.16, { Color = Config.StrokeColor, Transparency = 0.15 })
+				tween(gStroke, 0.16, { Color = Color3.fromRGB(255, 255, 255), Transparency = 0.55 })
 			end)
 			gridCard.MouseButton1Click:Connect(function()
 				openDetailPage(pageData)
@@ -2686,7 +2980,7 @@ function UILib.CreateMain(mainArgs)
 					ZIndex = 20,
 				}, QuickRow))
 				addCorner(qCard, Config.CardRadius)
-				local qSt = addStroke(qCard, Config.StrokeColor, 1, 0.15)
+				local qSt = addGlassStroke(qCard, 1, 0.55)
 
 				create("TextLabel", {
 					Position = UDim2.new(0, 14, 0, 14),
@@ -2719,7 +3013,8 @@ function UILib.CreateMain(mainArgs)
 					AnchorPoint = Vector2.new(1, 0.5),
 					Position = UDim2.new(1, -12, 0.5, 0),
 					Size = UDim2.new(0, 34, 0, 34),
-					BackgroundColor3 = Color3.fromRGB(45, 14, 22),
+					BackgroundColor3 = Color3.fromRGB(48, 16, 28),
+					BackgroundTransparency = 0.15,
 					ZIndex = 21,
 				}, qCard)
 				create("UICorner", { CornerRadius = UDim.new(0, 10) }, qBadge)
@@ -2727,11 +3022,11 @@ function UILib.CreateMain(mainArgs)
 
 				qCard.MouseEnter:Connect(function()
 					tween(qCard, 0.16, { BackgroundColor3 = Config.CardHover })
-					tween(qSt, 0.16, { Color = Config.AccentColor, Transparency = 0 })
+					tween(qSt, 0.16, { Color = Config.AccentColor, Transparency = 0.1 })
 				end)
 				qCard.MouseLeave:Connect(function()
 					tween(qCard, 0.16, { BackgroundColor3 = Config.CardColor })
-					tween(qSt, 0.16, { Color = Config.StrokeColor, Transparency = 0.15 })
+					tween(qSt, 0.16, { Color = Color3.fromRGB(255, 255, 255), Transparency = 0.55 })
 				end)
 				qCard.MouseButton1Click:Connect(function()
 					openDetailPage(pageData)
@@ -2754,7 +3049,7 @@ function UILib.CreateMain(mainArgs)
 						ZIndex = 19,
 					}, targetCol))
 					addCorner(secCard, Config.CardRadius)
-					addStroke(secCard, Config.StrokeColor, 1, 0.15)
+					addGlassStroke(secCard, 1, 0.58)
 					create("UIPadding", { PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 14), PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }, secCard)
 					create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, secCard)
 
@@ -2795,15 +3090,15 @@ function UILib.CreateMain(mainArgs)
 							local btnRow = create("TextButton", {
 								Name = bTitle .. "_Btn",
 								Size = UDim2.new(1, 0, 0, 36),
-								BackgroundColor3 = Color3.fromRGB(24, 24, 32),
-								BackgroundTransparency = 0.2,
+								BackgroundColor3 = Config.ElementColor,
+								BackgroundTransparency = 0.22,
 								Text = "",
 								AutoButtonColor = false,
 								ClipsDescendants = true,
 								ZIndex = 20,
 							}, secCard)
 							create("UICorner", { CornerRadius = UDim.new(0, 10) }, btnRow)
-							local bSt = addStroke(btnRow, Config.StrokeColor, 1, 0.3)
+							local bSt = addGlassStroke(btnRow, 1, 0.58)
 
 							local tLbl = create("TextLabel", {
 								Name = "TextColor",
@@ -2829,12 +3124,12 @@ function UILib.CreateMain(mainArgs)
 							drawChevronIcon(chevHolder, 22, Config.AccentColor, true)
 
 							btnRow.MouseEnter:Connect(function()
-								tween(btnRow, 0.14, { BackgroundColor3 = Color3.fromRGB(34, 28, 38) })
-								tween(bSt, 0.14, { Color = Config.AccentColor, Transparency = 0 })
+								tween(btnRow, 0.14, { BackgroundColor3 = Config.CardHover })
+								tween(bSt, 0.14, { Color = Config.AccentColor, Transparency = 0.1 })
 							end)
 							btnRow.MouseLeave:Connect(function()
-								tween(btnRow, 0.14, { BackgroundColor3 = Color3.fromRGB(24, 24, 32) })
-								tween(bSt, 0.14, { Color = Config.StrokeColor, Transparency = 0.3 })
+								tween(btnRow, 0.14, { BackgroundColor3 = Config.ElementColor })
+								tween(bSt, 0.14, { Color = Color3.fromRGB(255, 255, 255), Transparency = 0.58 })
 							end)
 							btnRow.MouseButton1Click:Connect(function()
 								local ripple = create("Frame", {
@@ -2842,11 +3137,11 @@ function UILib.CreateMain(mainArgs)
 									Position = UDim2.new(0.5, 0, 0.5, 0),
 									Size = UDim2.new(0, 0, 0, 0),
 									BackgroundColor3 = Config.AccentColor,
-									BackgroundTransparency = 0.65,
+									BackgroundTransparency = 0.6,
 									ZIndex = 22,
 								}, btnRow)
 								create("UICorner", { CornerRadius = UDim.new(1, 0) }, ripple)
-								local rt = tween(ripple, 0.3, { Size = UDim2.new(1.2, 0, 2.4, 0), BackgroundTransparency = 1 })
+								local rt = tween(ripple, 0.32, { Size = UDim2.new(1.2, 0, 2.5, 0), BackgroundTransparency = 1 })
 								if rt then
 									rt.Completed:Connect(function()
 										ripple:Destroy()
@@ -2878,7 +3173,7 @@ function UILib.CreateMain(mainArgs)
 								Name = "LabelFrame",
 								Size = UDim2.new(1, 0, 0, 0),
 								AutomaticSize = Enum.AutomaticSize.Y,
-								BackgroundColor3 = arg6.Color or Color3.fromRGB(20, 20, 26),
+								BackgroundColor3 = arg6.Color or Color3.fromRGB(22, 24, 34),
 								BackgroundTransparency = arg6.Invisible and 1 or 0.3,
 								ZIndex = 20,
 							}, secCard)
@@ -2972,7 +3267,7 @@ function UILib.CreateMain(mainArgs)
 								AnchorPoint = Vector2.new(1, 0.5),
 								Position = UDim2.new(1, 0, 0.5, 0),
 								Size = UDim2.new(0, 110, 0, 26),
-								BackgroundColor3 = Color3.fromRGB(26, 26, 34),
+								BackgroundColor3 = Config.ElementColor,
 								Text = tostring(curKey):gsub("Enum%.KeyCode%.", ""):gsub("Enum%.UserInputType%.", ""),
 								Font = Enum.Font.GothamBold,
 								TextSize = 11,
@@ -2981,7 +3276,7 @@ function UILib.CreateMain(mainArgs)
 								ZIndex = 21,
 							}, row)
 							create("UICorner", { CornerRadius = UDim.new(0, 8) }, keyBtn)
-							addStroke(keyBtn, Config.StrokeColor, 1, 0.2)
+							addGlassStroke(keyBtn, 1, 0.55)
 
 							local mouseMap = {
 								[Enum.UserInputType.MouseButton1] = "Mouse1",
@@ -3064,7 +3359,8 @@ function UILib.CreateMain(mainArgs)
 							local boxBg = create("Frame", {
 								Position = UDim2.new(0, 0, 0, 22),
 								Size = UDim2.new(1, 0, 0, 30),
-								BackgroundColor3 = Color3.fromRGB(22, 22, 29),
+								BackgroundColor3 = Config.ElementColor,
+								BackgroundTransparency = 0.15,
 								ZIndex = 21,
 							}, holder)
 							create("UICorner", { CornerRadius = UDim.new(0, 8) }, boxBg)
@@ -3152,11 +3448,5 @@ function UILib.CreateMain(mainArgs)
 		end,
 	}
 end
-
-UILib.CreateNoti({
-	Title = "QHuy Hub",
-	Desc = "Giao diện sẵn sàng. Nhấn LeftControl hoặc nút QH để bật/tắt.",
-	ShowTime = 5,
-}, true)
 
 return UILib
