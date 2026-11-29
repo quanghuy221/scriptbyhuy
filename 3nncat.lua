@@ -149,37 +149,31 @@ local function readText(inst)
 	return nil
 end
 function GetQuestTitle()
-		local pg = lp and lp:FindFirstChild("PlayerGui")
-		if not pg then
-			return nil
-		end
-		for _, mainName in ipairs({ "Main", "Main (minimal)" }) do
-			local main = pg:FindFirstChild(mainName)
-			local q = main and main:FindFirstChild("Quest")
-			if q and q.Visible then
-				local c = q:FindFirstChild("Container")
-				local qt = c and c:FindFirstChild("QuestTitle")
-				local txt = ReadGuiText(qt and qt:FindFirstChild("Title")) or ReadGuiText(qt) or ReadGuiText(q)
-				if txt then
-					return txt
-				end
-			end
-		end
-		local tr = pg:FindFirstChild("TrackedQuestFrame")
-		if tr then
-			local on = (tr:IsA("ScreenGui") and tr.Enabled) or (tr:IsA("GuiObject") and tr.Visible)
-			if on then
-				local fr = tr:FindFirstChild("Frame")
-				if not fr or fr.Visible then
-					local txt = ReadGuiText(fr and fr:FindFirstChild("header")) or ReadGuiText(fr) or ReadGuiText(tr)
-					if txt and txt ~= "Quest" and txt ~= "None" then
-						return txt
-					end
-				end
-			end
-		end
+	local lp = game:GetService("Players").LocalPlayer
+	local pg = lp and lp:FindFirstChild("PlayerGui")
+	if not pg then
 		return nil
 	end
+	local main = pg:FindFirstChild("Main") or pg:FindFirstChild("Main (minimal)")
+	local q = main and main:FindFirstChild("Quest")
+	if q and q.Visible then
+		local c = q:FindFirstChild("Container")
+		local qt = c and c:FindFirstChild("QuestTitle")
+		local txt = readText(qt and qt:FindFirstChild("Title"))
+		if txt then
+			return txt
+		end
+	end
+	local tr = pg:FindFirstChild("TrackedQuestFrame")
+	if tr then
+		local on = (tr:IsA("ScreenGui") and tr.Enabled) or (tr:IsA("GuiObject") and tr.Visible)
+		local fr = tr:FindFirstChild("Frame")
+		if on and fr and fr.Visible then
+			return readText(fr:FindFirstChild("header"))
+		end
+	end
+	return nil
+end
 local _rawHasQuest = function()
 	return GetQuestTitle() ~= nil
 end
@@ -4721,8 +4715,8 @@ local function y(x)
 	local k = Instance.new("BodyVelocity")
 	k.Name = "FloatForce"
 	k.Velocity = Vector3.new(0.0, 0.0, 0.0)
-	k.MaxForce = Vector3.new(10000000, 10000000, 10000000)
-	k.P = 50000
+	k.MaxForce = Vector3.new(100000, 100000, 100000)
+	k.P = 10000
 	k.Parent = x
 end
 local x, k, P, e, Y =
@@ -4744,28 +4738,23 @@ local function B(Z, C, J, F)
 	if not q or Z.Parent ~= q or not c or c.Health <= 0 then
 		return
 	end
+	-- [StopFix] Vừa tắt toggle và không còn chức năng nào cần bay -> không tạo tween mới
 	if tick() < (getgenv().__TweenBlockUntil or 0) and not ToggleNoclip() then
 		return
 	end
-	J = math.max(tonumber(J) or 350, 1)
-	F = tonumber(F) or 2.5
-	local active = TweenManager.currentTween
-	if active and active.UpdateTarget and active.IsAlive and active.IsAlive() and TweenManager.currentPart == Z then
-		active.UpdateTarget(C, J, F)
-		k.LastTP = tick()
-		k.LastCF = C
-		TweenManager.currentGoal = C
-		return active
+	if tick() - k.LastTP < 1 and C == k.LastCF then
+		return
 	end
 	TweenManager.CancelTweenOnly()
 	if k.ActiveConnection and coroutine.status(k.ActiveConnection) == "suspended" then
 		pcall(coroutine.close, k.ActiveConnection)
 	end
+	J = math.max(tonumber(J) or 350, 1)
+	F = tonumber(F) or 2.5
 	k.LastTP = tick()
 	k.LastCF = C
-	local stopped, D = false, nil
+	local c, D = false
 	local r = {}
-	local targetDirty = false
 	local function n()
 		if k.ActiveConnection == D then
 			k.ActiveConnection = nil
@@ -4780,28 +4769,15 @@ local function B(Z, C, J, F)
 			getgenv().Tween = nil
 		end
 	end
-	r.IsAlive = function()
-		return not stopped and D ~= nil and coroutine.status(D) ~= "dead"
-	end
-	r.UpdateTarget = function(newCF, newSpeed, newStop)
-		if newCF and typeof(newCF) == "CFrame" then
-			if (newCF.Position - C.Position).Magnitude > 25 then
-				targetDirty = true
-			end
-			C = newCF
-		end
-		J = newSpeed or J
-		F = newStop or F
-	end
 	r.Pause = function(u)
-		stopped = true
+		c = true
 		if D and coroutine.status(D) == "suspended" then
 			pcall(coroutine.close, D)
 		end
-		n()
 	end
 	r.Cancel = function(u)
 		u:Pause()
+		n()
 	end
 	r.Destroy = function(u)
 		u:Cancel()
@@ -4809,19 +4785,13 @@ local function B(Z, C, J, F)
 	D = coroutine.create(function()
 		local u, W = Z.Position, C.Position
 		local O, z, U, h, p, w = (W - u).Magnitude, 1 / 0, (tick()), true
-		while not stopped do
-			W = C.Position
-			if targetDirty then
-				targetDirty = false
-				z, U = 1 / 0, tick()
-			end
-			O = (W - u).Magnitude
+		while not c do
 			local M = t.Character
 			local j = M and (M:FindFirstChildOfClass("Humanoid"))
 			if M ~= q or Z.Parent ~= M or not j or j.Health <= 0 or Z.Anchored or O <= F then
 				break
 			end
-			local dt, v0, T0 = x.Heartbeat:Wait(), H(), Z.Position
+			local q, v0, T0 = x.Heartbeat:Wait(), H(), Z.Position
 			M = (W - T0).Magnitude
 			if M < z - 5 then
 				z, U = M, (tick())
@@ -4835,25 +4805,25 @@ local function B(Z, C, J, F)
 			else
 				u = (function() if h and p and (T0 - p).Magnitude > Y then return T0 else return u end end)()
 			end
-			local dir = W - u
-			local dist, step = dir.Magnitude, math.min(math.min(J, v0.cap) * dt, P)
-			if dist > step and tick() >= v0.nextRaise then
+			j = W - u
+			local e, Y = j.Magnitude, math.min(math.min(J, v0.cap) * q, P)
+			if e > Y and tick() >= v0.nextRaise then
 				v0.cap = math.min(v0.cap * 1.08, J)
 				v0.nextRaise = tick() + 1.5
 			end
-			u = (dist <= step or dist <= 0.05) and W or (u + dir / dist * step)
+			u = (function() if e <= Y or e <= 0.05 then return W else return u + j / e * Y end end)()
 			O = (W - u).Magnitude
 			I()
 			getgenv().noclip = true
 			Z.CFrame = CFrame.new(u)
-			Z.AssemblyLinearVelocity = Vector3.zero
-			Z.AssemblyAngularVelocity = Vector3.zero
+			Z.AssemblyLinearVelocity = Vector3.new(0.0, 0.0, 0.0)
+			Z.AssemblyAngularVelocity = Vector3.new(0.0, 0.0, 0.0)
 			p, w = u, M
 		end
-		if not stopped and Z.Parent == t.Character and (W - Z.Position).Magnitude <= F then
+		if not c and Z.Parent == t.Character and (W - Z.Position).Magnitude <= F then
 			Z.CFrame = C
-			Z.AssemblyLinearVelocity = Vector3.zero
-			Z.AssemblyAngularVelocity = Vector3.zero
+			Z.AssemblyLinearVelocity = Vector3.new(0.0, 0.0, 0.0)
+			Z.AssemblyAngularVelocity = Vector3.new(0.0, 0.0, 0.0)
 		end
 		n()
 	end)
@@ -5826,13 +5796,11 @@ function toTarget(P, e)
 			end
 		end
 	end
-if Y < (e and 8 or 150) and not G and not ReadyToDodge then
+	if Y < (e and 8 or 150) and not G and not ReadyToDodge then
 		getgenv().DodgeDescend = false
 		TweenManager.CancelTweenOnly()
 		I()
 		H.CFrame = P
-		H.AssemblyLinearVelocity = Vector3.zero
-		H.AssemblyAngularVelocity = Vector3.zero
 		return
 	end
 	if game.PlaceId ~= 122478697296975 then
@@ -17226,13 +17194,7 @@ print("[QHuy Hub] Secret Quest (39) module loaded — section ở đầu Farming
 -- ================================================================
 
 HalloweenSection = FarmotherMain.CreateSection("Halloween")
-;(function()
-	local function doClick()
-		local vim = game:GetService("VirtualInputManager")
-		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-		vim:SendMouseButtonEvent(vp.X * 0.15, vp.Y * 0.15, 0, true, game, 1)
-		vim:SendMouseButtonEvent(vp.X * 0.15, vp.Y * 0.15, 0, false, game, 1)
-	end
+do
 	-- =====================================================================
 	-- PHẦN 1: HALLOWEEN
 	-- =====================================================================
@@ -17553,6 +17515,7 @@ HalloweenSection = FarmotherMain.CreateSection("Halloween")
 			{ Title = "Kill Aura Jack O' Lantern", Desc = "Kill Jack within 300 studs (needs Auto Farm Pumpkin Hunt)", Default = Settings["Kill Aura Jack O' Lantern"] or false },
 			function(state) SaveSettings("Kill Aura Jack O' Lantern", state) end
 		)
+	end
 
 	-- =====================================================================
 	-- PHẦN 3: AUTO FARM PUMPKIN SNOWMAN
@@ -18038,13 +18001,13 @@ HalloweenSection = FarmotherMain.CreateSection("Halloween")
 								if known[first] and known[first]==known[second] then
 									matched[first], matched[second]=true,true; phase="idle"; cooldown=tick()+0.6
 								else phase="hide"; phaseAt=tick() end
-elseif phase == "hide" and tick()-phaseAt >= 1.2 then phase="idle"; cooldown=tick()+0.2 end
-							end
-						else currentCards=nil; phase="idle" end
-					end
-					getgenv().__TTMatchingRun=false
-				end)
+							elseif phase == "hide" and tick()-phaseAt >= 1.2 then phase="idle"; cooldown=tick()+0.2 end
+						
+					else currentCards=nil; phase="idle" end
+				end
+				getgenv().__TTMatchingRun=false
 			end
+		end)
 
 		local TT_SKIP_TEXTS = { "still busy with another door", "nobody is home" }
 		local function ttIsBusyText(txt)
@@ -19029,7 +18992,9 @@ HalloweenSection.CreateToggle(
     end
 )
 		
-	end)()
+	end
+
+
 
 FishingSection = FarmotherMain.CreateSection("Fishing")
 FishingSection.CreateToggle(
@@ -33264,6 +33229,155 @@ TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
 			end
 		end
 	end
+
+    if not getgenv().BananaCatMainLoop then
+	getgenv().BananaCatMainLoop = true
+	lastHopTick = tick()
+	lastFruitTick = tick()
+	x.RenderStepped:Connect(function()
+		if getgenv().__BF_TELEPORTING then
+			return
+		end
+		pcall(function()
+			sethiddenproperty(t, "SimulationRadius", 5000)
+		end)
+		if tick() - lastHopTick >= 500 then
+			lastHopTick = tick()
+			pcall(function()
+				writefile("Banana Cat Hub/Jobid.json", HttpService:JSONEncode({}))
+			end)
+		end
+		pcall(function()
+			if Settings["Auto Aimbot"] then
+				local T = (function() if Settings["Select Method Aimbot"] == "Select Player" then return workspace.Characters[Settings["Select Player PVP"]] else return (ClosestPartaimbot()) end end)()
+				if T and (T:FindFirstChild("HumanoidRootPart")) then
+					local b = workspace.CurrentCamera
+					G.Hit = T.HumanoidRootPart.CFrame
+					G.Target = T
+					getgenv().AimPos = CFrame.new(
+						T.HumanoidRootPart.Position,
+						T.HumanoidRootPart.Position + T.HumanoidRootPart.Velocity / 0.5
+					)
+				end
+			end
+			local T = t.Character:FindFirstChild("HumanoidRootPart")
+			local secretOn = IsSecretQuestOn()
+			if T and secretOn and not T:FindFirstChild("FloatForce") then
+				local ff = Instance.new("BodyVelocity")
+				ff.Name = "FloatForce"
+				ff.Velocity = Vector3.new(0, 0, 0)
+				ff.MaxForce = Vector3.new(100000, 100000, 100000)
+				ff.P = 10000
+				ff.Parent = T
+			end
+			if T and (T:FindFirstChild("FloatForce")) and not TweenManager.currentTween then
+				if not secretOn and (not ToggleNoclip() or tick() - k.LastCall > 2) then
+					TweenManager.CancelCurrent()
+				end
+			end
+			if ToggleNoclip() or Settings.Noclip then
+				local T, b, a = next, t.Character:GetDescendants()
+				for s, s in T, b, a do
+					if (s:IsA("MeshPart") or (s:IsA("Part"))) and s.CanCollide then
+						s.CanCollide = false
+					end
+				end
+			end
+		end)
+		task.spawn(function()
+			if Settings["Change WalkSpeed"] then
+				t.Character.Humanoid.WalkSpeed = Settings["Input WalkSpeed"] or 16
+			end
+			if Settings["Change JumpPower"] then
+				t.Character.Humanoid.JumpPower = Settings["Input JumpPower"] or 50
+			end
+		end)
+		if tick() - lastFruitTick >= 0.5 then
+			lastFruitTick = tick()
+			local T, T = pcall(function()
+				local T, T = pcall(function()
+	if Settings["Random Devil Fruit"] then
+		if getgenv().DebugGacha then
+			local sw = game:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild("SpinnerWindow")
+			print("[Gacha] vòng lặp: toggle bật, SpinnerWindow =", sw ~= nil, sw and sw.Enabled)
+		end
+		
+		-- [TỐI ƯU] Lấy PlayerGui và SpinnerWindow 1 lần thay vì gọi liên tục
+		local pg = game:GetService("Players").LocalPlayer:FindFirstChild("PlayerGui")
+		local sw = pg and pg:FindFirstChild("SpinnerWindow")
+		
+		-- [FIX SPAM COOLDOWN 2H] Chỉ thử quay 1 lần mỗi 3 giây (tránh spam server)
+		if not sw or not sw.Enabled then
+			if tick() - (getgenv().__RandomFruitLastTry or 0) > 3 then
+				getgenv().__RandomFruitLastTry = tick()
+				RandomFruit()
+			end
+		elseif sw.Enabled and sw.AboveSpinner and sw.AboveSpinner.Navigation and sw.AboveSpinner.Navigation.CloseButton.Visible then
+			Spinner:Close()
+		end
+		
+		-- [FIX ẨN CHỮ TRY AGAIN SOON] Chỉ khởi tạo 1 lần duy nhất
+		if not getgenv().__GachaTextHooked then
+			getgenv().__GachaTextHooked = true
+			local function hideText(obj)
+				if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+					local function check()
+						local txt = string.lower(obj.Text)
+						if string.find(txt, "try again") or string.find(txt, "soon") then
+							obj.TextTransparency = 1 -- Tàng hình chữ
+							obj.Text = ""            -- Xóa sạch chữ
+						end
+					end
+					obj:GetPropertyChangedSignal("Text"):Connect(check)
+					check()
+				end
+			end
+
+			if pg then
+				for _, v in ipairs(pg:GetDescendants()) do hideText(v) end
+				pg.DescendantAdded:Connect(hideText)
+			end
+		end
+	end
+end)
+				if Settings["Auto Trade Bone"] then
+					L.Remotes.CommF_:InvokeServer("Bones", "Buy", 1, 1)
+				end
+				if Settings["Buy Blox Fruit Sniper Shop"] then
+					BuyFruitShop()
+				end
+				if Settings["Auto Store Fruit"] then
+					StoreFruit(t.Backpack)
+					StoreFruit(t.Character)
+				end
+				if Settings["Auto Awake Fruit"] then
+					L.Remotes.CommF_:InvokeServer("Awakener", "Check")
+					L.Remotes.CommF_:InvokeServer("Awakener", "Awaken")
+				end
+				if Settings["Auto Buy Legendary Sword"] then
+					L.Remotes.CommF_:InvokeServer("LegendarySwordDealer", "2")
+					if Settings["Hop Server [ Haki color or Legendary Sword]"] and CheckSwordLegendary then
+						local b = CheckSwordLegendary()
+						if b then
+							SpecialHop(b)
+						else
+							A.CreateNoti({ Title = "QHuy Hub", Desc = "Full Sword Legendary", ShowTime = 5 })
+						end
+					end
+				end
+				if Settings["Auto Buy Haki Color"] then
+					L.Remotes.CommF_:InvokeServer("ColorsDealer", "2")
+					if Settings["Hop Server [ Haki color or Legendary Sword]"] then
+						HopServer()
+					end
+				end
+			end)
+			if T then
+				print(T)
+			end
+		end
+	end)
+end
 
 	print("[QHuyHubFix] Auto Farm Level v4 Loaded!")
 end)()
