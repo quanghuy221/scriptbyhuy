@@ -1,4 +1,3 @@
---// QHUY HUB - FLUENT GLASS UI (360 AVATAR FIXED • DEVICE MODAL • AUTO-BOOT • NO EMOJI • DYNAMIC ISLAND)
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
