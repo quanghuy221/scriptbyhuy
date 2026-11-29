@@ -1,8 +1,7 @@
---// QHUY HUB - FULL VIDEO STYLE UI & ANIMATION (NO CAR • NO EMOJI • DYNAMIC ISLAND • BUG-FREE)
-
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 
 local LocalPlayer = Players.LocalPlayer
 local env = (type(getgenv) == "function" and getgenv()) or _G
@@ -184,46 +183,51 @@ local function tween(obj, baseTime, props, style, dir)
 	return nil
 end
 
-local function makeDraggable(dragHandle, targetFrame, onClickCallback)
+-- Kéo thả an toàn: KHÔNG gắn input.Changed lên MouseButton1 toàn cục -> KHÔNG BAO GIỜ trigger khi bấm chỗ khác
+local function makeDraggable(dragHandle, targetFrame)
 	local dragging = false
 	local dragStart, startPos
-	local moved = false
+	local didDrag = false
 
 	dragHandle.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = true
-			moved = false
+			didDrag = false
 			dragStart = input.Position
 			startPos = targetFrame.Position
-			input.Changed:Connect(function()
-				if input.UserInputState == Enum.UserInputState.End then
-					dragging = false
-					if not moved and onClickCallback then
-						onClickCallback()
-					end
-				end
-			end)
 		end
 	end)
 
 	UserInputService.InputChanged:Connect(function(input)
 		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
 			local delta = input.Position - dragStart
-			if delta.Magnitude > 5 then
-				moved = true
+			if delta.Magnitude > 6 then
+				didDrag = true
 			end
-			targetFrame.Position = UDim2.new(
-				startPos.X.Scale,
-				startPos.X.Offset + delta.X,
-				startPos.Y.Scale,
-				startPos.Y.Offset + delta.Y
-			)
+			if didDrag then
+				targetFrame.Position = UDim2.new(
+					startPos.X.Scale,
+					startPos.X.Offset + delta.X,
+					startPos.Y.Scale,
+					startPos.Y.Offset + delta.Y
+				)
+			end
 		end
 	end)
+
+	UserInputService.InputEnded:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+			dragging = false
+		end
+	end)
+
+	return function()
+		return didDrag
+	end
 end
 
 ------------------------------------------------------------------------
--- VECTOR ICONS TỰ VẼ BẰNG FRAME (XÓA SẠCH 100% EMOJI)
+-- VECTOR ICONS TỰ VẼ BẰNG FRAME (KHÔNG EMOJI)
 ------------------------------------------------------------------------
 local function drawCloseIcon(parent, zIndex, color)
 	local holder = create("Frame", {
@@ -454,7 +458,7 @@ local BtnGui = create("ScreenGui", {
 }, GuiParent)
 
 ------------------------------------------------------------------------
--- DYNAMIC ISLAND Ở ĐỈNH MÀN HÌNH (GIỐNG 100% VIDEO, KHÔNG EMOJI)
+-- DYNAMIC ISLAND (GIỮ NGUYÊN Ở ĐỈNH MÀN HÌNH, KHÔNG EMOJI)
 ------------------------------------------------------------------------
 local IslandBtn = create("TextButton", {
 	Name = "DynamicIsland",
@@ -510,7 +514,7 @@ local IslandTitle = create("TextLabel", {
 	Position = UDim2.new(0, 68, 0, 14),
 	Size = UDim2.new(1, -155, 0, 20),
 	BackgroundTransparency = 1,
-	Text = "Trạng Thái • 0",
+	Text = "Trạng Thái",
 	Font = Enum.Font.GothamBold,
 	TextSize = 15,
 	TextColor3 = Color3.new(1, 1, 1),
@@ -566,7 +570,7 @@ local function showIsland(title, desc, compactMode, duration)
 	local myToken = islandToken
 
 	local count = countActiveToggles()
-	IslandTitle.Text = title or ("Trạng Thái • " .. count)
+	IslandTitle.Text = title or ("Trạng Thái - " .. count)
 	IslandDesc.Text = desc or (count == 0 and "Chưa bật chức năng nào. Mở hub để bật." or ("Đang chạy " .. count .. " chức năng"))
 	IslandBadge.Text = count .. " đang bật"
 
@@ -611,7 +615,7 @@ IslandBtn.MouseButton1Click:Connect(function()
 		end
 	end
 	local txt = count == 0 and "Chưa bật chức năng nào. Mở hub để bật." or ("Đang bật: " .. table.concat(names, ", "))
-	showIsland("Trạng Thái • " .. count, txt, false, 3.0)
+	showIsland("Trạng Thái - " .. count, txt, false, 3.0)
 end)
 
 function UILib.CreateNoti(arg, _force)
@@ -625,7 +629,7 @@ function UILib.CreateNoti(arg, _force)
 end
 
 ------------------------------------------------------------------------
--- NÚT ICON NỔI ĐỂ BẬT / TẮT UI (GIỐNG 00:10 TRONG VIDEO)
+-- NÚT ICON NỔI QH (KÉO THẢ + CHỈ BẤM VÀO NÚT NÀY MỚI BẬT/TẮT UI)
 ------------------------------------------------------------------------
 local ToggleIconFrame = create("Frame", {
 	Name = "ToggleIconButton",
@@ -687,7 +691,7 @@ function UILib.DestroyUI()
 end
 
 ------------------------------------------------------------------------
--- CREATE MAIN (100% PHONG CÁCH VIDEO, XÓA SIÊU XE, SỬA THÀNH QHUY HUB)
+-- CREATE MAIN
 ------------------------------------------------------------------------
 function UILib.CreateMain(mainArgs)
 	mainArgs = mainArgs or {}
@@ -722,7 +726,6 @@ function UILib.CreateMain(mainArgs)
 	end
 	updateResponsiveScale()
 
-	-- Ánh glow đỏ nhẹ góc trên giống video (tối ưu nhẹ FPS)
 	local TopGlow = create("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, -0.25, 0),
@@ -734,7 +737,7 @@ function UILib.CreateMain(mainArgs)
 	create("UICorner", { CornerRadius = UDim.new(1, 0) }, TopGlow)
 	registerAccent(TopGlow, "BackgroundColor3")
 
-	-- Intro Overlay mượt mà (Logo QHUY HUB không siêu xe)
+	-- Intro Overlay
 	local IntroOverlay = create("Frame", {
 		Name = "IntroOverlay",
 		Size = UDim2.new(1, 0, 1, 0),
@@ -768,7 +771,7 @@ function UILib.CreateMain(mainArgs)
 	registerAccent(IntroLine, "BackgroundColor3")
 
 	--------------------------------------------------------------------
-	-- HEADER BAR (GIỐNG 100% VIDEO)
+	-- HEADER BAR
 	--------------------------------------------------------------------
 	local Header = create("Frame", {
 		Name = "Header",
@@ -872,7 +875,7 @@ function UILib.CreateMain(mainArgs)
 		Position = UDim2.new(0, 22, 1, -7),
 		Size = UDim2.new(0.6, 0, 0, 16),
 		BackgroundTransparency = 1,
-		Text = "v20.1.5 Sec2 • QHuy Hub Series",
+		Text = "v20.1.5 Sec2 - QHuy Hub Series",
 		Font = Enum.Font.Code,
 		TextSize = 11,
 		TextColor3 = Color3.fromRGB(100, 102, 114),
@@ -894,7 +897,7 @@ function UILib.CreateMain(mainArgs)
 	}, MainWindow)
 
 	--------------------------------------------------------------------
-	-- QUẢN LÝ CHUYỂN TAB (TrangChu | Trang | GioiThieu | CaiDat | DetailPage)
+	-- QUẢN LÝ CHUYỂN TAB
 	--------------------------------------------------------------------
 	local Pages = {}
 	local NavButtons = {}
@@ -964,7 +967,7 @@ function UILib.CreateMain(mainArgs)
 	end
 
 	--------------------------------------------------------------------
-	-- VIEW 1: TRANG CHỦ (ĐÚNG BỐ CỤC VIDEO • KHÔNG SIÊU XE • QHUY HUB)
+	-- VIEW 1: TRANG CHỦ (KHUNG PLAYER + AVATAR 3D XOAY 360° + TẠO NHANH)
 	--------------------------------------------------------------------
 	local HomePage = createView("TrangChu")
 
@@ -977,93 +980,87 @@ function UILib.CreateMain(mainArgs)
 		Font = Enum.Font.GothamBlack,
 		TextSize = 112,
 		TextColor3 = Color3.fromRGB(160, 18, 42),
-		TextTransparency = 0.86,
+		TextTransparency = 0.87,
 		ZIndex = 16,
 	}, HomePage)
 
-	create("TextLabel", {
-		Position = UDim2.new(0, 26, 0, 14),
-		Size = UDim2.new(0, 320, 0, 18),
+	-- Khung đầu Home: PLAYER (bên trái & giữa hiển thị Player Card + Avatar 360 độ)
+	local PlayerCard = registerCard(create("Frame", {
+		Position = UDim2.new(0, 26, 0, 12),
+		Size = UDim2.new(1, -52, 0, 265),
+		ZIndex = 18,
+	}, HomePage))
+	addCorner(PlayerCard, Config.CardRadius)
+	addStroke(PlayerCard, Config.StrokeColor, 1, 0.12)
+
+	-- Bên trái trong khung Player: Chào mừng + Tên Player + Thông số + Nút mở nhanh
+	local PlayerInfoCol = create("Frame", {
+		Position = UDim2.new(0, 22, 0, 18),
+		Size = UDim2.new(1, -290, 1, -36),
 		BackgroundTransparency = 1,
-		Text = "CHÀO MỪNG ĐẾN",
-		Font = Enum.Font.GothamBold,
-		TextSize = 12,
-		TextColor3 = Config.TextMuted,
-		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 19,
-	}, HomePage)
+	}, PlayerCard)
 
 	create("TextLabel", {
-		Position = UDim2.new(0, 26, 0, 32),
-		Size = UDim2.new(0, 380, 0, 42),
+		Size = UDim2.new(1, 0, 0, 16),
+		BackgroundTransparency = 1,
+		Text = "PLAYER PROFILE",
+		Font = Enum.Font.GothamBold,
+		TextSize = 11,
+		TextColor3 = Config.TextMuted,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 20,
+	}, PlayerInfoCol)
+
+	create("TextLabel", {
+		Position = UDim2.new(0, 0, 0, 20),
+		Size = UDim2.new(1, 0, 0, 38),
 		BackgroundTransparency = 1,
 		RichText = true,
 		Text = 'QHUY <font color="#E11D48">HUB SERIES</font>',
 		Font = Enum.Font.GothamBlack,
-		TextSize = 34,
+		TextSize = 30,
 		TextColor3 = Color3.new(1, 1, 1),
 		TextXAlignment = Enum.TextXAlignment.Left,
-		ZIndex = 19,
-	}, HomePage)
+		ZIndex = 20,
+	}, PlayerInfoCol)
 
 	local HeroLine = create("Frame", {
-		Position = UDim2.new(0, 26, 0, 82),
+		Position = UDim2.new(0, 0, 0, 64),
 		Size = UDim2.new(0, 32, 0, 2),
 		BorderSizePixel = 0,
-		ZIndex = 19,
-	}, HomePage)
+		ZIndex = 20,
+	}, PlayerInfoCol)
 	registerAccent(HeroLine, "BackgroundColor3")
 
 	create("TextLabel", {
-		Position = UDim2.new(0, 66, 0, 74),
-		Size = UDim2.new(0, 280, 0, 18),
+		Position = UDim2.new(0, 40, 0, 56),
+		Size = UDim2.new(1, -40, 0, 18),
 		BackgroundTransparency = 1,
 		RichText = true,
-		Text = '<font color="#E11D48">QHUY HUB</font> TỐI ƯU HIỆU NĂNG 2026',
+		Text = '<font color="#E11D48">PLAYER</font> - KÉO AVATAR ĐỂ XOAY 360 ĐỘ',
 		Font = Enum.Font.GothamBold,
 		TextSize = 11,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Config.TextMain,
-		ZIndex = 19,
-	}, HomePage)
-
-	-- Thẻ thông tin gọn đẹp bên phải Hero (thay thế khoảng trống sau khi xóa siêu xe)
-	local HeroStatusCard = registerCard(create("Frame", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -26, 0, 16),
-		Size = UDim2.new(0, 330, 0, 185),
-		ZIndex = 19,
-	}, HomePage))
-	addCorner(HeroStatusCard, Config.CardRadius)
-	addStroke(HeroStatusCard, Config.StrokeColor, 1, 0.15)
-	create("UIPadding", { PaddingTop = UDim.new(0, 16), PaddingBottom = UDim.new(0, 14), PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18) }, HeroStatusCard)
-
-	create("TextLabel", {
-		Size = UDim2.new(1, 0, 0, 14),
-		BackgroundTransparency = 1,
-		Text = "THÔNG TIN HỆ THỐNG",
-		Font = Enum.Font.GothamBold,
-		TextSize = 10,
-		TextColor3 = Config.TextMuted,
-		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 20,
-	}, HeroStatusCard)
+	}, PlayerInfoCol)
 
-	local HeroPlayerLbl = create("TextLabel", {
-		Position = UDim2.new(0, 0, 0, 20),
-		Size = UDim2.new(1, 0, 0, 22),
+	local PlayerNameLbl = create("TextLabel", {
+		Position = UDim2.new(0, 0, 0, 90),
+		Size = UDim2.new(1, 0, 0, 24),
 		BackgroundTransparency = 1,
-		Text = LocalPlayer and LocalPlayer.DisplayName or "Player",
+		Text = LocalPlayer and (LocalPlayer.DisplayName .. " (@" .. LocalPlayer.Name .. ")") or "Player",
 		Font = Enum.Font.GothamBlack,
-		TextSize = 18,
+		TextSize = 16,
 		TextColor3 = Config.TextMain,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 20,
-	}, HeroStatusCard)
+	}, PlayerInfoCol)
 
 	local HeroActiveLbl = create("TextLabel", {
-		Position = UDim2.new(0, 0, 0, 48),
+		Position = UDim2.new(0, 0, 0, 120),
 		Size = UDim2.new(1, 0, 0, 18),
 		BackgroundTransparency = 1,
 		Text = "Chức năng đang bật: 0",
@@ -1072,35 +1069,132 @@ function UILib.CreateMain(mainArgs)
 		TextColor3 = Config.TextMuted,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 20,
-	}, HeroStatusCard)
+	}, PlayerInfoCol)
 
 	local HeroKeyLbl = create("TextLabel", {
-		Position = UDim2.new(0, 0, 0, 68),
+		Position = UDim2.new(0, 0, 0, 142),
 		Size = UDim2.new(1, 0, 0, 18),
 		BackgroundTransparency = 1,
-		Text = "Phím tắt: LeftControl",
+		Text = "Phím tắt: LeftControl (hoặc bấm nút QH)",
 		Font = Enum.Font.GothamMedium,
 		TextSize = 12,
 		TextColor3 = Config.TextMuted,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 20,
-	}, HeroStatusCard)
+	}, PlayerInfoCol)
 
 	local OpenAllPagesBtn = create("TextButton", {
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 0, 1, 0),
-		Size = UDim2.new(1, 0, 0, 36),
+		Size = UDim2.new(0, 210, 0, 36),
 		Text = "Mở Danh Sách Chức Năng",
 		Font = Enum.Font.GothamBold,
 		TextSize = 12,
 		TextColor3 = Color3.new(1, 1, 1),
 		AutoButtonColor = false,
 		ZIndex = 20,
-	}, HeroStatusCard)
+	}, PlayerInfoCol)
 	create("UICorner", { CornerRadius = UDim.new(0, 10) }, OpenAllPagesBtn)
 	registerAccent(OpenAllPagesBtn, "BackgroundColor3")
 	OpenAllPagesBtn.MouseButton1Click:Connect(function()
 		switchView("Trang", "Trang")
+	end)
+
+	-- Bên phải trong khung Player: Avatar Player 3D xoay 360 độ
+	local AvatarBox = create("Frame", {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -18, 0.5, 0),
+		Size = UDim2.new(0, 235, 1, -28),
+		BackgroundColor3 = Color3.fromRGB(12, 12, 17),
+		ClipsDescendants = true,
+		ZIndex = 19,
+	}, PlayerCard)
+	addCorner(AvatarBox, Config.CardRadius)
+	local AvatarStroke = addStroke(AvatarBox, Config.AccentColor, 1.2, 0.45)
+	table.insert(LiveTheme.AccentStrokes, AvatarStroke)
+
+	local AvatarViewport = create("ViewportFrame", {
+		Size = UDim2.new(1, 0, 1, -24),
+		BackgroundTransparency = 1,
+		Ambient = Color3.fromRGB(165, 165, 180),
+		LightColor = Color3.fromRGB(255, 240, 245),
+		LightDirection = Vector3.new(-1, -1, -1),
+		ZIndex = 20,
+	}, AvatarBox)
+
+	local AvatarWorld = create("WorldModel", {}, AvatarViewport)
+	local AvatarCam = create("Camera", { FieldOfView = 38 }, AvatarViewport)
+	AvatarViewport.CurrentCamera = AvatarCam
+
+	create("TextLabel", {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -6),
+		Size = UDim2.new(1, -12, 0, 16),
+		BackgroundTransparency = 1,
+		Text = "PLAYER 360 VIEW",
+		Font = Enum.Font.GothamBold,
+		TextSize = 10,
+		TextColor3 = Config.TextMuted,
+		ZIndex = 21,
+	}, AvatarBox)
+
+	local avatarCenter = Vector3.new(0, 0, 0)
+	local avatarCamDist = 5.6
+	local avatarYaw = 0
+	local draggingAvatar = false
+	local avatarDragLastX = 0
+
+	AvatarBox.InputBegan:Connect(function(inp)
+		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+			draggingAvatar = true
+			avatarDragLastX = inp.Position.X
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(inp)
+		if draggingAvatar and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+			local dx = inp.Position.X - avatarDragLastX
+			avatarDragLastX = inp.Position.X
+			avatarYaw += dx * 0.015
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(inp)
+		if draggingAvatar and (inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) then
+			draggingAvatar = false
+		end
+	end)
+
+	task.spawn(function()
+		if not LocalPlayer then
+			return
+		end
+		local model
+		local ok, res = pcall(function()
+			return Players:CreateHumanoidModelFromUserId(LocalPlayer.UserId)
+		end)
+		if ok and res then
+			model = res
+		elseif LocalPlayer.Character then
+			local prevArch = LocalPlayer.Character.Archivable
+			LocalPlayer.Character.Archivable = true
+			model = LocalPlayer.Character:Clone()
+			LocalPlayer.Character.Archivable = prevArch
+		end
+		if not model or not AvatarWorld.Parent then
+			return
+		end
+		for _, d in ipairs(model:GetDescendants()) do
+			if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Sound") then
+				d:Destroy()
+			elseif d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide = false
+			end
+		end
+		model:PivotTo(CFrame.new(0, 0, 0))
+		model.Parent = AvatarWorld
+		local cf, size = model:GetBoundingBox()
+		avatarCenter = cf.Position
+		avatarCamDist = math.max(size.Y * 1.35, 5.4)
 	end)
 
 	-- TẠO NHANH (4 thẻ dưới đáy Trang Chủ)
@@ -1207,7 +1301,7 @@ function UILib.CreateMain(mainArgs)
 	}, CardsGridScroll)
 
 	--------------------------------------------------------------------
-	-- VIEW 3: TRANG CHI TIẾT (TRANG / <TÊN PAGE> GIỐNG 100% VIDEO)
+	-- VIEW 3: TRANG CHI TIẾT (TRANG / <TÊN PAGE>)
 	--------------------------------------------------------------------
 	local DetailView = createView("DetailPage")
 
@@ -1325,9 +1419,9 @@ function UILib.CreateMain(mainArgs)
 
 	create("TextLabel", {
 		Position = UDim2.new(0, 0, 0, 38),
-		Size = UDim2.new(1, 0, 0, 160),
+		Size = UDim2.new(1, 0, 0, 170),
 		BackgroundTransparency = 1,
-		Text = "QHuy Hub • Tối ưu hóa giao diện & hiệu năng\n\n- Bố cục chuẩn video, tối ưu 60+ FPS, không tải model nặng máy.\n- Dynamic Island ở đỉnh màn hình cập nhật trạng thái và thông báo theo thời gian thực.\n- Hỗ trợ tìm kiếm nhanh toàn bộ tab & chức năng.\n- Tùy biến màu sắc, độ trong suốt nền/thẻ, bo góc, kích thước UI và tốc độ Animation ngay trong Cài Đặt.\n- Phím tắt: LeftControl (hoặc bấm icon QH nổi) để bật/tắt UI.",
+		Text = "QHuy Hub - Tối ưu giao diện & animation\n\n- Khung Player ở Trang Chủ hiển thị Avatar 3D xoay 360 độ (hỗ trợ kéo xoay bằng tay).\n- Dynamic Island ở đỉnh màn hình cập nhật trạng thái và thông báo theo thời gian thực.\n- Hỗ trợ tìm kiếm nhanh toàn bộ tab & chức năng.\n- Tùy biến màu sắc, độ trong suốt nền/thẻ, bo góc, kích thước UI và tốc độ Animation ngay trong Cài Đặt.\n- Phím tắt: LeftControl (hoặc bấm nút QH nổi) để bật/tắt UI.",
 		Font = Enum.Font.Gotham,
 		TextSize = 13,
 		TextColor3 = Config.TextMuted,
@@ -1338,7 +1432,7 @@ function UILib.CreateMain(mainArgs)
 	}, InfoCard)
 
 	--------------------------------------------------------------------
-	-- VIEW 5: CÀI ĐẶT UI & ANIMATION (CHỈNH ĐỘ TRONG SUỐT, BO GÓC, MÀU, ANIMATION)
+	-- VIEW 5: CÀI ĐẶT UI & ANIMATION
 	--------------------------------------------------------------------
 	local SettingsPage = createView("CaiDat")
 	local SettingsCols = create("Frame", {
@@ -1398,7 +1492,7 @@ function UILib.CreateMain(mainArgs)
 	end
 
 	--------------------------------------------------------------------
-	-- WIDGET BUILDERS CHUNG (TOGGLE, DROPDOWN, SLIDER, HEADER)
+	-- WIDGET BUILDERS CHUNG
 	--------------------------------------------------------------------
 	local function addCardHeader(parent, title, subtitle)
 		local h = create("Frame", {
@@ -2123,7 +2217,7 @@ function UILib.CreateMain(mainArgs)
 	end
 
 	--------------------------------------------------------------------
-	-- NẠP TAB CÀI ĐẶT UI & ANIMATION (ĐỘ TRONG SUỐT, BO GÓC, MÀU, PHÍM TẮT)
+	-- NẠP TAB CÀI ĐẶT UI & ANIMATION
 	--------------------------------------------------------------------
 	addCardHeader(SetLeft, "CÀI ĐẶT GIAO DIỆN", "Chỉnh màu sắc, độ trong suốt & bo góc")
 
@@ -2219,7 +2313,7 @@ function UILib.CreateMain(mainArgs)
 	}, function(opt)
 		Config.ToggleKey = keyOptions[opt] or Enum.KeyCode.LeftControl
 		KeyHintLabel.Text = "[" .. opt .. "] Tắt / Mở UI"
-		HeroKeyLbl.Text = "Phím tắt: " .. opt
+		HeroKeyLbl.Text = "Phím tắt: " .. opt .. " (hoặc bấm nút QH)"
 	end)
 
 	--------------------------------------------------------------------
@@ -2337,7 +2431,7 @@ function UILib.CreateMain(mainArgs)
 	end
 
 	--------------------------------------------------------------------
-	-- ĐÓNG / MỞ UI (1 LUỒNG DUY NHẤT, KHÔNG BAO GIỜ TỰ TẮT KHI BẬT/TẮT CHỨC NĂNG)
+	-- ĐÓNG / MỞ UI (CHỈ CTRL TRÁI, NÚT QH HOẶC NÚT X MỚI TẮT/MỞ)
 	--------------------------------------------------------------------
 	local toggleToken = 0
 	local isOpen = true
@@ -2385,21 +2479,47 @@ function UILib.CreateMain(mainArgs)
 		setHubOpen(false)
 	end)
 
-	makeDraggable(ToggleIconInner, ToggleIconFrame, function()
+	-- Chỉ kích hoạt khi bấm ĐÚNG VÀO NÚT QH và không phải đang kéo
+	local wasIconDragged = makeDraggable(ToggleIconInner, ToggleIconFrame)
+	ToggleIconInner.MouseButton1Click:Connect(function()
+		if wasIconDragged() then
+			return
+		end
 		setHubOpen(not isOpen)
 	end)
 
-	-- Listener duy nhất cho LeftControl (không gõ vào TextBox thì luôn hoạt động)
+	-- Chỉ kích hoạt khi nhấn đúng phím LeftControl (có debounce 0.15s)
+	local lastKeyToggle = 0
 	UserInputService.InputBegan:Connect(function(input)
 		if UserInputService:GetFocusedTextBox() ~= nil then
 			return
 		end
-		if input.KeyCode == Config.ToggleKey then
+		if Config.ToggleKey and input.KeyCode == Config.ToggleKey then
+			local now = tick()
+			if now - lastKeyToggle < 0.15 then
+				return
+			end
+			lastKeyToggle = now
 			setHubOpen(not isOpen)
 		end
 	end)
 
-	-- Chạy Intro nhẹ & mở Trang Chủ ngay
+	-- Vòng lặp xoay 360° Avatar Player (chỉ chạy khi đang mở Tab Trang Chủ)
+	RunService.RenderStepped:Connect(function(dt)
+		if isOpen and HomePage.Visible and AvatarWorld.Parent then
+			if not draggingAvatar then
+				avatarYaw += dt * 0.65
+			end
+			local camPos = Vector3.new(
+				avatarCenter.X + math.sin(avatarYaw) * avatarCamDist,
+				avatarCenter.Y + 0.6,
+				avatarCenter.Z + math.cos(avatarYaw) * avatarCamDist
+			)
+			AvatarCam.CFrame = CFrame.lookAt(camPos, avatarCenter + Vector3.new(0, 0.2, 0))
+		end
+	end)
+
+	-- Chạy Intro & mở Trang Chủ ngay
 	task.spawn(function()
 		if Config.EnableIntro then
 			IntroOverlay.Visible = true
@@ -2484,7 +2604,6 @@ function UILib.CreateMain(mainArgs)
 				selectedSection = "ALL",
 			}
 
-			-- Thẻ trên lưới "Trang" (giống 100% video, 0 emoji)
 			local gridCard = registerCard(create("TextButton", {
 				Name = pageName,
 				LayoutOrder = pageCount,
@@ -2558,7 +2677,6 @@ function UILib.CreateMain(mainArgs)
 
 			table.insert(gridCards, { card = gridCard, search = string.lower(pageName .. " " .. pageTitle) })
 
-			-- 4 thẻ đầu cho "TẠO NHANH" ở Trang Chủ
 			if quickCardCount < 4 then
 				quickCardCount += 1
 				local qCard = registerCard(create("TextButton", {
@@ -2829,7 +2947,6 @@ function UILib.CreateMain(mainArgs)
 							local curKey = arg6.Default or arg6.Key or Enum.KeyCode.LeftControl
 							local cb = arg7 or function() end
 
-							-- Đồng bộ với nút Toggle chính nếu là "Toggle GUI" để không bị 2 listener chạy trùng
 							local isMainToggleBind = (bTitle == "Toggle GUI")
 
 							local row = create("Frame", {
@@ -2883,7 +3000,7 @@ function UILib.CreateMain(mainArgs)
 											if isMainToggleBind then
 												Config.ToggleKey = curKey
 												KeyHintLabel.Text = "[" .. keyBtn.Text .. "] Tắt / Mở UI"
-												HeroKeyLbl.Text = "Phím tắt: " .. keyBtn.Text
+												HeroKeyLbl.Text = "Phím tắt: " .. keyBtn.Text .. " (hoặc bấm nút QH)"
 											end
 										end)
 										conn:Disconnect()
@@ -2895,7 +3012,7 @@ function UILib.CreateMain(mainArgs)
 											if isMainToggleBind then
 												Config.ToggleKey = curKey
 												KeyHintLabel.Text = "[" .. kName .. "] Tắt / Mở UI"
-												HeroKeyLbl.Text = "Phím tắt: " .. kName
+												HeroKeyLbl.Text = "Phím tắt: " .. kName .. " (hoặc bấm nút QH)"
 											end
 										end)
 										conn:Disconnect()
@@ -3038,7 +3155,7 @@ end
 
 UILib.CreateNoti({
 	Title = "QHuy Hub",
-	Desc = "Giao diện sẵn sàng. Nhấn LeftControl hoặc Icon QH để bật/tắt.",
+	Desc = "Giao diện sẵn sàng. Nhấn LeftControl hoặc nút QH để bật/tắt.",
 	ShowTime = 5,
 }, true)
 
