@@ -17194,7 +17194,13 @@ print("[QHuy Hub] Secret Quest (39) module loaded — section ở đầu Farming
 -- ================================================================
 
 HalloweenSection = FarmotherMain.CreateSection("Halloween")
-do
+;(function()
+	local function doClick()
+		local vim = game:GetService("VirtualInputManager")
+		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+		vim:SendMouseButtonEvent(vp.X * 0.15, vp.Y * 0.15, 0, true, game, 1)
+		vim:SendMouseButtonEvent(vp.X * 0.15, vp.Y * 0.15, 0, false, game, 1)
+	end
 	-- =====================================================================
 	-- PHẦN 1: HALLOWEEN
 	-- =====================================================================
@@ -17515,7 +17521,6 @@ do
 			{ Title = "Kill Aura Jack O' Lantern", Desc = "Kill Jack within 300 studs (needs Auto Farm Pumpkin Hunt)", Default = Settings["Kill Aura Jack O' Lantern"] or false },
 			function(state) SaveSettings("Kill Aura Jack O' Lantern", state) end
 		)
-	end
 
 	-- =====================================================================
 	-- PHẦN 3: AUTO FARM PUMPKIN SNOWMAN
@@ -18001,13 +18006,13 @@ do
 								if known[first] and known[first]==known[second] then
 									matched[first], matched[second]=true,true; phase="idle"; cooldown=tick()+0.6
 								else phase="hide"; phaseAt=tick() end
-							elseif phase == "hide" and tick()-phaseAt >= 1.2 then phase="idle"; cooldown=tick()+0.2 end
-						
-					else currentCards=nil; phase="idle" end
-				end
-				getgenv().__TTMatchingRun=false
+elseif phase == "hide" and tick()-phaseAt >= 1.2 then phase="idle"; cooldown=tick()+0.2 end
+							end
+						else currentCards=nil; phase="idle" end
+					end
+					getgenv().__TTMatchingRun=false
+				end)
 			end
-		end)
 
 		local TT_SKIP_TEXTS = { "still busy with another door", "nobody is home" }
 		local function ttIsBusyText(txt)
@@ -18992,9 +18997,7 @@ HalloweenSection.CreateToggle(
     end
 )
 		
-	end
-
-
+	end)()
 
 FishingSection = FarmotherMain.CreateSection("Fishing")
 FishingSection.CreateToggle(
@@ -32162,6 +32165,794 @@ runAsync = safeRequire(function() return RS.Util.runAsync end)
 Spinner = safeRequire(function() return RS.Controllers.UI.Spinner end)
 SharedGachaUtil = safeRequire(function() return RS.Modules.Gacha.SharedGachaUtil end)
 TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
+-- ==================== [FULL FIX & OPTIMIZE: AUTO FARM LEVEL + QUEST + BRING + ATTACK] ====================
+;(function()
+	local Players = game:GetService("Players")
+	local RS = game:GetService("ReplicatedStorage")
+	local lp = Players.LocalPlayer
+
+	local QuestsMod = require(RS:WaitForChild("Quests"))
+	local GuideMod = require(RS:WaitForChild("GuideModule"))
+	local CombatUtilMod = require(RS.Modules:WaitForChild("CombatUtil"))
+	local NetMod = require(RS.Modules:WaitForChild("Net"))
+	local RE_Attack = RS.Modules.Net:WaitForChild("RE/RegisterAttack")
+	local RE_Hit = NetMod:RemoteEvent("RegisterHit", true)
+
+	local IGNORED_QUESTS = { "BartiloQuest", "Trainees", "MarineQuest", "CitizenQuest" }
+	local CAKE_MOBS = { "Baking Staff", "Head Baker", "Cake Guard", "Cookie Crafter" }
+	local BONE_MOBS = { "Reborn Skeleton", "Demonic Soul", "Living Zombie", "Posessed Mummy" }
+	local TYRANT_MOBS = { "Isle Champion", "Serpent Hunter", "Skull Slayer", "Sun-kissed Warrior" }
+
+	local function CleanMobName(s)
+		if type(s) ~= "string" then
+			return ""
+		end
+		s = s:gsub("%s*%[?Lv%.?%s*%d+%]?", "")
+		s = s:gsub("^%s+", ""):gsub("%s+$", "")
+		return s
+	end
+
+	local function StripTags(s)
+		return tostring(s or ""):gsub("<[^>]->", ""):gsub("{[^}]-}", "")
+	end
+
+	local function IsTransformingSafe()
+		local pg = lp and lp:FindFirstChild("PlayerGui")
+		local hud = pg and pg:FindFirstChild("TransformationHUD")
+		local img = hud and hud:FindFirstChild("ImageLabel")
+		return img ~= nil and img.Visible == true
+	end
+
+	local function ReadGuiText(inst)
+		if not inst then
+			return nil
+		end
+		if inst:IsA("TextLabel") or inst:IsA("TextButton") or inst:IsA("TextBox") then
+			local txt = (inst:IsA("TextLabel") or inst:IsA("TextButton")) and (inst.ContentText ~= "" and inst.ContentText or inst.Text) or inst.Text
+			txt = StripTags(txt)
+			return txt ~= "" and txt or nil
+		end
+		for _, d in ipairs(inst:GetDescendants()) do
+			if d:IsA("TextLabel") and d.Text ~= "" then
+				local txt = StripTags(d.ContentText ~= "" and d.ContentText or d.Text)
+				if txt ~= "" then
+					return txt
+				end
+			end
+		end
+		return nil
+	end
+
+	local function CollectGuiTexts(root)
+		local out = {}
+		if not root then
+			return out
+		end
+		local function add(i)
+			if i:IsA("TextLabel") or i:IsA("TextButton") then
+				local txt = StripTags(i.ContentText ~= "" and i.ContentText or i.Text)
+				if txt ~= "" then
+					out[#out + 1] = txt
+				end
+			elseif i:IsA("TextBox") and i.Text ~= "" then
+				out[#out + 1] = StripTags(i.Text)
+			end
+		end
+		add(root)
+		for _, d in ipairs(root:GetDescendants()) do
+			add(d)
+		end
+		return out
+	end
+
+	function GetQuestTitle()
+		local pg = lp and lp:FindFirstChild("PlayerGui")
+		if not pg then
+			return nil
+		end
+		local main = pg:FindFirstChild("Main") or pg:FindFirstChild("Main (minimal)")
+		local q = main and main:FindFirstChild("Quest")
+		if q and q.Visible then
+			local c = q:FindFirstChild("Container")
+			local qt = c and c:FindFirstChild("QuestTitle")
+			local txt = ReadGuiText(qt and qt:FindFirstChild("Title"))
+			if txt then
+				return txt
+			end
+		end
+		local tr = pg:FindFirstChild("TrackedQuestFrame")
+		if tr then
+			local on = (tr:IsA("ScreenGui") and tr.Enabled) or (tr:IsA("GuiObject") and tr.Visible)
+			local fr = tr:FindFirstChild("Frame")
+			if on and fr and fr.Visible then
+				return ReadGuiText(fr:FindFirstChild("header"))
+			end
+		end
+		return nil
+	end
+
+	function DontQuest()
+		return GuideMod and GuideMod.Data and GuideMod.Data.QuestData ~= nil and type(GuideMod.Data.QuestData.Task) == "table" and next(GuideMod.Data.QuestData.Task) ~= nil
+	end
+
+	function GetNameDoubleQuest()
+		if DontQuest() then
+			for k in next, GuideMod.Data.QuestData.Task do
+				return k
+			end
+		end
+	end
+
+	local _questSeenUntil = 0
+	function HasQuest()
+		if DontQuest() or GetQuestTitle() ~= nil then
+			_questSeenUntil = tick() + 1
+			return true
+		end
+		return tick() < _questSeenUntil
+	end
+
+	function GetQuestText()
+		local pg = lp and lp:FindFirstChild("PlayerGui")
+		if not pg then
+			return ""
+		end
+		local parts = {}
+		local main = pg:FindFirstChild("Main") or pg:FindFirstChild("Main (minimal)")
+		local q = main and main:FindFirstChild("Quest")
+		if q and q.Visible then
+			for _, s in ipairs(CollectGuiTexts(q)) do
+				parts[#parts + 1] = s
+			end
+		end
+		local tr = pg:FindFirstChild("TrackedQuestFrame")
+		if tr then
+			local on = (tr:IsA("ScreenGui") and tr.Enabled) or (tr:IsA("GuiObject") and tr.Visible)
+			if on then
+				for _, s in ipairs(CollectGuiTexts(tr)) do
+					parts[#parts + 1] = s
+				end
+			end
+		end
+		return table.concat(parts, " | ")
+	end
+
+	local function GetBestLevelQuest(level)
+		local qData = GuideMod and GuideMod.Data and GuideMod.Data.QuestData
+		local curMob = qData and qData.Task and next(qData.Task)
+		local bestLv, bestInfo = -1, nil
+		local npcList = GuideMod and GuideMod.Data and GuideMod.Data.NPCList
+		if type(npcList) ~= "table" then
+			return nil
+		end
+		for _, r in pairs(npcList) do
+			if r.InternalQuestName and not table.find(IGNORED_QUESTS, r.InternalQuestName) then
+				local qTable = QuestsMod[r.InternalQuestName]
+				if type(qTable) == "table" and type(r.Levels) == "table" then
+					for idx, reqLv in pairs(r.Levels) do
+						local d = qTable[idx]
+						if d and type(d.Task) == "table" then
+							local mobName, count = next(d.Task)
+							if mobName and count and count > 1 and reqLv <= level and reqLv >= bestLv then
+								bestInfo = {
+									Level = reqLv,
+									Name = r.NPCName,
+									QuestName = r.InternalQuestName,
+									Pos = r.Position,
+									Id = idx,
+									Mob = mobName,
+								}
+								if curMob == mobName and idx > 1 and qTable[idx - 1] and type(qTable[idx - 1].Task) == "table" then
+									for prevMob, prevCount in pairs(qTable[idx - 1].Task) do
+										if prevMob ~= curMob and prevCount and prevCount > 1 then
+											bestInfo.Mob = prevMob
+											bestInfo.Id = idx - 1
+											break
+										end
+									end
+								end
+								bestLv = reqLv
+							end
+						end
+					end
+				end
+			end
+		end
+		return bestInfo
+	end
+
+	GetLevelQuestMob = function()
+		local ok, info = pcall(GetBestLevelQuest, lp.Data.Level.Value)
+		if ok and info and info.Mob then
+			return info.Mob
+		end
+	end
+
+	local function MatchMobInText(text, mobName)
+		local m = mobName:lower()
+		if text:find(m, 1, true) then
+			return true
+		end
+		local variants = {
+			m .. "s",
+			m .. "es",
+			(m:gsub("y$", "ies")),
+			(m:gsub("f$", "ves")),
+			(m:gsub("fe$", "ves")),
+			(m:gsub("man$", "men")),
+		}
+		for _, v in ipairs(variants) do
+			if v ~= m and text:find(v, 1, true) then
+				return true
+			end
+		end
+		return false
+	end
+
+	local _questMobCache = { text = nil, mob = nil }
+	function GetCurrentQuestMob()
+		local exact = GetNameDoubleQuest()
+		if exact then
+			return exact
+		end
+		local text = GetQuestText():lower()
+		if text ~= "" then
+			if _questMobCache.text == text and _questMobCache.mob then
+				return _questMobCache.mob
+			end
+			local best, bestScore = nil, 0
+			for _, quest in pairs(QuestsMod) do
+				if type(quest) == "table" then
+					for _, data in pairs(quest) do
+						if type(data) == "table" and type(data.Task) == "table" then
+							for mobName, count in pairs(data.Task) do
+								if type(mobName) == "string" and count > 1 then
+									if MatchMobInText(text, mobName) and #mobName > bestScore then
+										best, bestScore = mobName, #mobName
+									elseif type(data.Name) == "string" and #data.Name > 2 and text:find(data.Name:lower(), 1, true) and #data.Name > bestScore then
+										best, bestScore = mobName, #data.Name
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+			if best then
+				_questMobCache.text, _questMobCache.mob = text, best
+				return best
+			end
+		end
+		if getgenv().LastQuestInfo and getgenv().LastQuestInfo.Mob then
+			return getgenv().LastQuestInfo.Mob
+		end
+		return GetLevelQuestMob()
+	end
+
+	local _lastQuestTry = 0
+	TakeQuestLevel = function()
+		local info = GetBestLevelQuest(lp.Data.Level.Value)
+		if not info or not info.Pos then
+			task.wait(0.3)
+			return
+		end
+		getgenv().LastQuestInfo = info
+		local targetPos = typeof(info.Pos) == "CFrame" and info.Pos.Position or info.Pos
+		local ch = lp.Character
+		local hrp = ch and ch:FindFirstChild("HumanoidRootPart")
+		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+		if not hrp or not hum or hum.Health <= 0 then
+			return
+		end
+		if (targetPos - hrp.Position).Magnitude <= 8 then
+			if tick() - _lastQuestTry < 0.8 then
+				return
+			end
+			_lastQuestTry = tick()
+			if TweenManager and TweenManager.CancelTweenOnly then
+				TweenManager.CancelTweenOnly()
+			end
+			hrp.CFrame = CFrame.new(targetPos) * CFrame.new(0, 4, 2)
+			hrp.AssemblyLinearVelocity = Vector3.zero
+			hrp.AssemblyAngularVelocity = Vector3.zero
+			task.wait(0.25)
+			pcall(function()
+				CommF:InvokeServer("StartQuest", tostring(info.QuestName), info.Id)
+			end)
+			task.wait(0.4)
+		else
+			toTarget(CFrame.new(targetPos) * CFrame.new(0, 4, 2), true)
+		end
+	end
+
+	local function RefreshTableMobSpawn()
+		local seen = {}
+		local newList = {}
+		local function addPart(obj)
+			if obj and obj:IsA("BasePart") and not seen[obj] then
+				seen[obj] = true
+				newList[#newList + 1] = obj
+			end
+		end
+		local wo = workspace:FindFirstChild("_WorldOrigin")
+		local es = wo and wo:FindFirstChild("EnemySpawns")
+		if es then
+			for _, obj in ipairs(es:GetChildren()) do
+				addPart(obj)
+			end
+		end
+		if type(getnilinstances) == "function" then
+			local ok, nilList = pcall(getnilinstances)
+			if ok and type(nilList) == "table" then
+				for _, obj in ipairs(nilList) do
+					local dn = obj.GetAttribute and obj:GetAttribute("DisplayName")
+					if dn and tostring(dn):find("Lv.", 1, true) then
+						addPart(obj)
+					end
+				end
+			end
+		end
+		getgenv().TableMobSpawn = newList
+		TableMobSpawn = newList
+	end
+	task.spawn(RefreshTableMobSpawn)
+
+	function DetectMob(query)
+		local ch = lp.Character
+		local hrp = ch and ch:FindFirstChild("HumanoidRootPart")
+		if not hrp then
+			return nil
+		end
+		local bestDist, bestMob = math.huge, nil
+		local isTbl = typeof(query) == "table"
+		local cleanQuery = not isTbl and CleanMobName(tostring(query)) or nil
+		local enemies = workspace:FindFirstChild("Enemies")
+		if not enemies then
+			return nil
+		end
+		for _, mob in ipairs(enemies:GetChildren()) do
+			if IsMobAlive(mob) then
+				local match = false
+				if isTbl then
+					match = table.find(query, mob.Name) ~= nil
+					if not match then
+						local cm = CleanMobName(mob.Name)
+						match = table.find(query, cm) ~= nil
+					end
+				else
+					local cm = CleanMobName(mob.Name)
+					local dn = CleanMobName(tostring(mob:GetAttribute("DisplayName") or ""))
+					match = (mob.Name == query or cm == cleanQuery or (dn ~= "" and dn == cleanQuery))
+				end
+				if match then
+					local d = (mob.HumanoidRootPart.Position - hrp.Position).Magnitude
+					if d < bestDist then
+						bestDist, bestMob = d, mob
+					end
+				end
+			end
+		end
+		return bestMob
+	end
+
+	function DetectPartSpawnMob(mobName, checkIgnored)
+		local cleanTarget = CleanMobName(tostring(mobName))
+		if not TableMobSpawn or #TableMobSpawn == 0 then
+			RefreshTableMobSpawn()
+		end
+		local function matchPart(p)
+			if not p or not p:IsA("BasePart") then
+				return false
+			end
+			if checkIgnored and p:FindFirstChild("Ignored") then
+				return false
+			end
+			local n1 = CleanMobName(p.Name)
+			local n2 = CleanMobName(tostring(p:GetAttribute("DisplayName") or ""))
+			return (n1 == cleanTarget or n2 == cleanTarget or p.Name == mobName)
+		end
+		for _, p in ipairs(TableMobSpawn) do
+			if matchPart(p) then
+				return p
+			end
+		end
+		local wo = workspace:FindFirstChild("_WorldOrigin")
+		local es = wo and wo:FindFirstChild("EnemySpawns")
+		if es then
+			for _, p in ipairs(es:GetChildren()) do
+				if matchPart(p) then
+					table.insert(TableMobSpawn, p)
+					return p
+				end
+			end
+		end
+		return nil
+	end
+
+	function DeleteIgnoredMobSpawn()
+		for _, p in ipairs(TableMobSpawn or {}) do
+			if p:FindFirstChild("Ignored") then
+				p.Ignored:Destroy()
+			end
+		end
+		local wo = workspace:FindFirstChild("_WorldOrigin")
+		local es = wo and wo:FindFirstChild("EnemySpawns")
+		if es then
+			for _, p in ipairs(es:GetChildren()) do
+				if p:FindFirstChild("Ignored") then
+					p.Ignored:Destroy()
+				end
+			end
+		end
+	end
+
+	function DetectPartMobBring(mobName, mobModel, findNearest, posRef)
+		local cleanTarget = CleanMobName(tostring(mobName))
+		if not TableMobSpawn or #TableMobSpawn == 0 then
+			RefreshTableMobSpawn()
+		end
+		local list = {}
+		for _, p in ipairs(TableMobSpawn) do
+			if p:IsA("BasePart") then
+				local n1 = CleanMobName(p.Name)
+				local n2 = CleanMobName(tostring(p:GetAttribute("DisplayName") or ""))
+				if n1 == cleanTarget or n2 == cleanTarget or p.Name == mobName then
+					list[#list + 1] = p
+				end
+			end
+		end
+		if findNearest then
+			if not mobModel or not mobModel:FindFirstChild("HumanoidRootPart") then
+				return nil
+			end
+			local bestD, bestP = math.huge, nil
+			for _, p in ipairs(list) do
+				local d = (mobModel.HumanoidRootPart.Position - p.Position).Magnitude
+				if d < bestD then
+					bestD, bestP = d, p
+				end
+			end
+			return bestP
+		else
+			local near = {}
+			for _, p in ipairs(list) do
+				if (posRef.Position - p.Position).Magnitude <= 500 then
+					near[#near + 1] = p
+				end
+			end
+			return #near < #list
+		end
+	end
+
+	local bringLastMob, bringLastCF = nil, nil
+	function BringMob(mob)
+		if not Settings["Bring Mob"] then
+			return
+		end
+		local ch = lp.Character
+		local myHrp = ch and ch:FindFirstChild("HumanoidRootPart")
+		if not myHrp or not mob or not mob.Parent or not mob:FindFirstChild("HumanoidRootPart") then
+			return
+		end
+		if mob ~= bringLastMob then
+			local sp = DetectPartMobBring(mob.Name, mob, true)
+			bringLastMob = mob
+			bringLastCF = sp and sp.CFrame or mob.HumanoidRootPart.CFrame
+			local cyborg = lp.Data.Race.Value == "Cyborg" and ch:FindFirstChild("RaceTransformed") and ch.RaceTransformed.Value
+			if cyborg and sp then
+				local okC, centerCF = pcall(getcenter, mob.Name)
+				if okC and centerCF then
+					bringLastCF = centerCF
+				end
+			end
+			DeleteIgnoredMob()
+		end
+		if DaBringMob then
+			task.delay(0.1, function()
+				getgenv().DaBringMob = false
+			end)
+			return
+		end
+		local group = {}
+		if not mob:FindFirstChild("Ignored") then
+			group[1] = mob
+		end
+		local buddhaFarm = BuddhaFarmOn()
+		local cyborg = lp.Data.Race.Value == "Cyborg" and ch:FindFirstChild("RaceTransformed") and ch.RaceTransformed.Value
+		local maxCount = buddhaFarm and math.huge or (cyborg and 6 or (Settings["Bring Mob Count"] or 2))
+		local enemies = workspace:FindFirstChild("Enemies")
+		if enemies then
+			for _, other in ipairs(enemies:GetChildren()) do
+				if other ~= mob and other.Name == mob.Name and not other:FindFirstChild("Ignored") and IsMobAlive(other) and isnetworkowner2(other.HumanoidRootPart) then
+					if (other.HumanoidRootPart.Position - bringLastCF.Position).Magnitude <= 500 and #group < maxCount then
+						group[#group + 1] = other
+					end
+				end
+			end
+		end
+		if bringLastCF and (myHrp.Position - mob.HumanoidRootPart.Position).Magnitude <= 50 and isnetworkowner2(myHrp) and #group >= 2 then
+			for _, m in ipairs(group) do
+				sizepart(m)
+				if not isnetworkowner2(m.HumanoidRootPart) then
+					m.HumanoidRootPart.CFrame = m.WorldPivot
+					local ig = Instance.new("IntValue")
+					ig.Name = "Ignored"
+					ig.Parent = m
+				else
+					m.HumanoidRootPart.CFrame = bringLastCF * CFrame.new(0, math.random(0, 2), math.random(0, 2))
+					task.spawn(function()
+						local hum = m:FindFirstChildOfClass("Humanoid")
+						local hp = hum and hum.Health or 0
+						task.wait(2.2)
+						if m.Parent and hum and hum.Health == hp and not m:FindFirstChild("Ignored") then
+							m.HumanoidRootPart.CFrame = m.WorldPivot
+							local ig = Instance.new("IntValue")
+							ig.Name = "Ignored"
+							ig.Parent = m
+						end
+					end)
+				end
+				getgenv().DaBringMob = true
+			end
+		end
+	end
+
+	function UsedualFlock()
+		local wp = NameWeapon(Settings["Select Weapon"] or "Melee") or NameWeapon("Melee") or NameWeapon("Sword") or NameWeapon("Blox Fruit")
+		if wp then
+			equiptool(wp)
+		end
+	end
+
+	local HIT_PARTS = {
+		RightUpperArm = true, RightLowerArm = true, RightHand = true,
+		RightUpperLeg = true, RightLowerLeg = true, RightFoot = true,
+		LeftUpperArm = true, LeftLowerArm = true, LeftHand = true,
+		LeftUpperLeg = true, LeftLowerLeg = true, LeftFoot = true,
+		UpperTorso = true, LowerTorso = true, Head = true,
+	}
+
+	function AttackAOE(range, includePlayers)
+		local ch = lp.Character
+		local hrp = ch and ch:FindFirstChild("HumanoidRootPart")
+		if not ch or not hrp then
+			return nil
+		end
+		local hits, seen = {}, {}
+		for _, part in getgenv().getBladeHits(ch, { hrp }, range or 80, includePlayers) do
+			local rig = CombatUtilMod:GetRigOfHitPart(part)
+			if rig and not seen[rig] and HIT_PARTS[part.Name] and CombatUtilMod:IsVulnerable(rig) then
+				local sum = rig:FindFirstChild("Summoner")
+				local mySum = ch:FindFirstChild("Summoner")
+				if rig ~= ch and (not mySum or rig ~= mySum.Value.Character) and (not Players:GetPlayerFromCharacter(ch) or not sum or sum.Value ~= Players:GetPlayerFromCharacter(ch)) then
+					table.insert(hits, { rig, part })
+					seen[rig] = true
+				end
+			end
+		end
+		return #hits > 0 and hits or nil
+	end
+
+	AttackFunction = function(range)
+		local ch = lp.Character
+		local stun = ch and ch:FindFirstChild("Stun")
+		if not ch or (stun and stun.Value ~= 0) then
+			return
+		end
+		if not Settings["Attack No Animation "] then
+			pcall(attackMelee, range)
+		else
+			local hits = AttackAOE(range, false)
+			if not hits then
+				return
+			end
+			RE_Attack:FireServer(0)
+			RE_Hit:FireServer(table.remove(hits, 1)[2], hits)
+			table.clear(hits)
+		end
+	end
+
+	local missingList = {}
+	function FarmMethod()
+		local method = Settings["Select Method Farm"]
+		local targetMobs, questLv, questName, questId = nil, 9999, nil, 2
+		if method == "Farm Katakuri" then
+			questLv, targetMobs, questName = 2275, CAKE_MOBS, "CakeQuest2"
+		elseif method == "Farm Bones" then
+			questLv, targetMobs, questName = 2050, BONE_MOBS, "HauntedQuest2"
+		elseif method == "Farm Tyrant of the Skies" then
+			questLv, targetMobs, questName = 2575, TYRANT_MOBS, "TikiQuest3"
+		elseif method == "Aura Farm" then
+			local auraMob = DetectMobAura()
+			if auraMob then
+				targetMobs = { auraMob }
+			end
+		end
+
+		if Settings["Farm Material"] then
+			targetMobs = NameMaterials[Settings["Select Material"]]
+			if NameWorldMaterials[Settings["Select Material"]] and not NameWorldMaterials[Settings["Select Material"]][game.PlaceId] then
+				local travel = NameWorldMaterials[Settings["Select Material"]][getgenv().CheckPlaceId2]
+					or NameWorldMaterials[Settings["Select Material"]][getgenv().CheckPlaceId3]
+					or NameWorldMaterials[Settings["Select Material"]][getgenv().CheckPlaceId]
+				if travel then
+					CommF:InvokeServer(travel)
+				end
+				return
+			end
+		end
+
+		local mobTarget
+		if targetMobs == nil then
+			if not HasQuest() then
+				getgenv().LastQuestInfo = nil
+				TakeQuestLevel()
+				return
+			end
+			mobTarget = GetCurrentQuestMob()
+			if not mobTarget then
+				TakeQuestLevel()
+				return
+			end
+		else
+			mobTarget = targetMobs
+		end
+
+		if Settings["Auto Quest [Katakuri/Bone/Tyrant]"] and lp.Data.Level.Value >= questLv and not HasQuest() and questName then
+			QuestBoneAndkatakuri(questName, questId)
+			return
+		end
+
+		if not Settings["Farm Material"] and method == "Farm Tyrant of the Skies" then
+			local tyrant = CheckNameBoss("Tyrant of the Skies")
+			if tyrant then
+				repeat
+					task.wait()
+					getgenv().BuddhaBossGuard()
+					sizepart(tyrant)
+					if IsTransformingSafe() and (Settings["Auto Finish Train Quest"] or Settings["Auto Finish Train Draco Quest"]) then
+						toTarget(tyrant.HumanoidRootPart.CFrame * CFrame.new(7, BuddhaFarmY(), 0))
+					elseif Settings["Select Weapon"] == "Blox Fruit" then
+						toTarget(getgenv().FruitFarmCF(tyrant))
+					else
+						toTarget(tyrant.HumanoidRootPart.CFrame * CFrame.new(7, BuddhaFarmY(), 0))
+					end
+					UsedualFlock()
+					ClickM1(tyrant)
+				until not IsMobAlive(tyrant) or not IsFarmOn() or not StackFarm
+				return
+			else
+				local tiki = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("TikiOutpost") and workspace.Map.TikiOutpost:FindFirstChild("IslandModel", true)
+				if tiki then
+					local e1, e2, e3, e4 = tiki:FindFirstChild("Eye1", true), tiki:FindFirstChild("Eye2", true), tiki:FindFirstChild("Eye3", true), tiki:FindFirstChild("Eye4", true)
+					if e1 and e2 and e3 and e4 and e1.Transparency == 0 and e2.Transparency == 0 and e3.Transparency == 0 and e4.Transparency == 0 then
+						local tree = DetectModelDestroyTyrant()
+						if tree then
+							if lp:DistanceFromCharacter(tree.WorldPivot.Position) > 10 then
+								toTarget(tree.WorldPivot)
+							elseif CheckItemInventory("Skull Guitar") then
+								if NameWeapon("Gun") ~= "Skull Guitar" then
+									CommF:InvokeServer("LoadItem", "Skull Guitar")
+								else
+									equiptool(NameWeapon("Gun"))
+									getgenv().ClickWorldPos(tree.WorldPivot.Position)
+								end
+							else
+								getgenv().AimPos = tree.WorldPivot
+								AutoAllSkill()
+							end
+						end
+						return
+					end
+				end
+			end
+		end
+
+		if not Settings["Farm Material"] and method == "Farm Katakuri" and not Settings["Ignore Attack Katakuri"] then
+			local cakePrince = CheckNameBoss("Cake Prince")
+			if cakePrince then
+				getgenv().BuddhaBossGuard()
+				local mirror = workspace.Map:FindFirstChild("CakeLoaf") and workspace.Map.CakeLoaf:FindFirstChild("BigMirror") and workspace.Map.CakeLoaf.BigMirror:FindFirstChild("Main")
+				local root = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+				if mirror and root and root.Position.Y <= 4000 then
+					repeat
+						repeat
+							task.wait()
+							getgenv().BuddhaBossGuard()
+							root = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+							if not root then break end
+							toTarget(cakePrince.HumanoidRootPart.CFrame * CFrame.new(7, BuddhaFarmY(), 0))
+						until (mirror.Position - root.Position).Magnitude <= 20 or root.Position.Y > 4000 or not IsMobAlive(cakePrince) or not IsFarmOn() or not StackFarm
+						task.wait(1.2)
+						root = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+					until not root or root.Position.Y > 4000 or not IsMobAlive(cakePrince) or not IsFarmOn() or not StackFarm
+				end
+				repeat
+					task.wait()
+					getgenv().BuddhaBossGuard()
+					sizepart(cakePrince)
+					if IsTransformingSafe() and (Settings["Auto Finish Train Quest"] or Settings["Auto Finish Train Draco Quest"]) then
+						toTarget(cakePrince.HumanoidRootPart.CFrame * CFrame.new(7, BuddhaFarmY(), 0))
+					elseif Settings["Select Weapon"] == "Blox Fruit" then
+						toTarget(getgenv().FruitFarmCF(cakePrince))
+					else
+						toTarget(cakePrince.HumanoidRootPart.CFrame * CFrame.new(7, BuddhaFarmY(), 0))
+					end
+					UsedualFlock()
+					ClickM1(cakePrince)
+				until not IsMobAlive(cakePrince) or not IsFarmOn() or not StackFarm
+				return
+			elseif Settings["Hop Find Katakuri"] then
+				task.spawn(SpecialHop, "Cake Prince")
+			end
+		end
+
+		local mob = DetectMob(mobTarget)
+		if not mob then
+			if typeof(mobTarget) == "table" then
+				if #missingList >= #mobTarget then
+					table.clear(missingList)
+				end
+				local nextName
+				for _, name in ipairs(mobTarget) do
+					if not table.find(missingList, name) then
+						nextName = name
+						break
+					end
+				end
+				local sp = nextName and DetectPartSpawnMob(nextName)
+				if sp then
+					table.insert(missingList, nextName)
+					repeat
+						task.wait()
+						toTarget(sp.CFrame * CFrame.new(0, 60, 0))
+					until not IsFarmOn() or not StackFarm or DetectMob(mobTarget) or (lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") and (sp.Position - lp.Character.HumanoidRootPart.Position).Magnitude <= 100)
+					task.wait(0.3)
+				end
+			else
+				local sp = DetectPartSpawnMob(mobTarget, true)
+				if not sp then
+					DeleteIgnoredMobSpawn()
+					sp = DetectPartSpawnMob(mobTarget, true)
+				end
+				if sp then
+					local ig = Instance.new("IntValue")
+					ig.Name = "Ignored"
+					ig.Parent = sp
+					repeat
+						task.wait()
+						toTarget(sp.CFrame * CFrame.new(0, 60, 0))
+					until not IsFarmOn() or not StackFarm or DetectMob(mobTarget) or (lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") and (sp.Position - lp.Character.HumanoidRootPart.Position).Magnitude <= 100)
+					task.wait(0.3)
+				elseif getgenv().LastQuestInfo and getgenv().LastQuestInfo.Pos then
+					local qPos = typeof(getgenv().LastQuestInfo.Pos) == "CFrame" and getgenv().LastQuestInfo.Pos.Position or getgenv().LastQuestInfo.Pos
+					toTarget(CFrame.new(qPos) * CFrame.new(0, 50, 0))
+					task.wait(0.3)
+				end
+			end
+		else
+			repeat
+				task.wait()
+				sizepart(mob)
+				BringMob(mob)
+				FarmMastery(mob)
+				ClickM1(mob)
+				if IsTransformingSafe() and (Settings["Auto Finish Train Quest"] or Settings["Auto Finish Train Draco Quest"]) then
+					toTarget(mob.HumanoidRootPart.CFrame * CFrame.new(7, BuddhaFarmY(), 0))
+				elseif Settings["Select Weapon"] == "Blox Fruit" then
+					toTarget(getgenv().FruitFarmCF(mob))
+				else
+					toTarget(mob.HumanoidRootPart.CFrame * CFrame.new(7, BuddhaFarmY(), 0))
+				end
+			until not IsMobAlive(mob) or not IsFarmOn() or not StackFarm
+			if getgenv().QuestTrainer and getgenv().QuestTrainer.CountKillMob then
+				getgenv().QuestTrainer.CountKillMob = getgenv().QuestTrainer.CountKillMob + 1
+			end
+		end
+	end
+end)()
+
+-- ==================== [MAIN RENDER LOOP ĐÃ TỐI ƯU FPS & CHỐNG CRASH] ====================
 if not getgenv().BananaCatMainLoop then
 	getgenv().BananaCatMainLoop = true
 	lastHopTick = tick()
@@ -32170,9 +32961,6 @@ if not getgenv().BananaCatMainLoop then
 		if getgenv().__BF_TELEPORTING then
 			return
 		end
-		pcall(function()
-			sethiddenproperty(t, "SimulationRadius", 5000)
-		end)
 		if tick() - lastHopTick >= 500 then
 			lastHopTick = tick()
 			pcall(function()
@@ -32181,89 +32969,87 @@ if not getgenv().BananaCatMainLoop then
 		end
 		pcall(function()
 			if Settings["Auto Aimbot"] then
-				local T = (function() if Settings["Select Method Aimbot"] == "Select Player" then return workspace.Characters[Settings["Select Player PVP"]] else return (ClosestPartaimbot()) end end)()
-				if T and (T:FindFirstChild("HumanoidRootPart")) then
-					local b = workspace.CurrentCamera
-					G.Hit = T.HumanoidRootPart.CFrame
-					G.Target = T
+				local targetChar = (Settings["Select Method Aimbot"] == "Select Player")
+					and workspace.Characters:FindFirstChild(Settings["Select Player PVP"] or "")
+					or ClosestPartaimbot()
+				local thrp = targetChar and targetChar:FindFirstChild("HumanoidRootPart")
+				if thrp then
+					G.Hit = thrp.CFrame
+					G.Target = targetChar
 					getgenv().AimPos = CFrame.new(
-						T.HumanoidRootPart.Position,
-						T.HumanoidRootPart.Position + T.HumanoidRootPart.Velocity / 0.5
+						thrp.Position,
+						thrp.Position + thrp.Velocity / 0.5
 					)
 				end
 			end
-			local T = t.Character:FindFirstChild("HumanoidRootPart")
+			local ch = t.Character
+			local hrp = ch and ch:FindFirstChild("HumanoidRootPart")
 			local secretOn = IsSecretQuestOn()
-			if T and secretOn and not T:FindFirstChild("FloatForce") then
+			if hrp and secretOn and not hrp:FindFirstChild("FloatForce") then
 				local ff = Instance.new("BodyVelocity")
 				ff.Name = "FloatForce"
 				ff.Velocity = Vector3.new(0, 0, 0)
 				ff.MaxForce = Vector3.new(100000, 100000, 100000)
 				ff.P = 10000
-				ff.Parent = T
+				ff.Parent = hrp
 			end
-			if T and (T:FindFirstChild("FloatForce")) and not TweenManager.currentTween then
+			if hrp and hrp:FindFirstChild("FloatForce") and not TweenManager.currentTween then
 				if not secretOn and (not ToggleNoclip() or tick() - k.LastCall > 2) then
 					TweenManager.CancelCurrent()
 				end
 			end
-			if ToggleNoclip() or Settings.Noclip then
-				local T, b, a = next, t.Character:GetDescendants()
-				for s, s in T, b, a do
-					if (s:IsA("MeshPart") or (s:IsA("Part"))) and s.CanCollide then
-						s.CanCollide = false
-					end
+			local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+			if hum then
+				if Settings["Change WalkSpeed"] then
+					hum.WalkSpeed = Settings["Input WalkSpeed"] or 16
 				end
-			end
-		end)
-		task.spawn(function()
-			if Settings["Change WalkSpeed"] then
-				t.Character.Humanoid.WalkSpeed = Settings["Input WalkSpeed"] or 16
-			end
-			if Settings["Change JumpPower"] then
-				t.Character.Humanoid.JumpPower = Settings["Input JumpPower"] or 50
+				if Settings["Change JumpPower"] then
+					hum.JumpPower = Settings["Input JumpPower"] or 50
+				end
 			end
 		end)
 		if tick() - lastFruitTick >= 0.5 then
 			lastFruitTick = tick()
-			local T, T = pcall(function()
-				local T, T = pcall(function()
-	if Settings["Random Devil Fruit"] then
-			local pg = game:GetService("Players").LocalPlayer:FindFirstChild("PlayerGui")
-		local sw = pg and pg:FindFirstChild("SpinnerWindow")
-		
-		if not sw or not sw.Enabled then
-			if tick() - (getgenv().__RandomFruitLastTry or 0) > 3 then
-				getgenv().__RandomFruitLastTry = tick()
-				RandomFruit()
-			end
-		elseif sw.Enabled and sw.AboveSpinner and sw.AboveSpinner.Navigation and sw.AboveSpinner.Navigation.CloseButton.Visible then
-			Spinner:Close()
-		end
-		
-		if not getgenv().__GachaTextHooked then
-			getgenv().__GachaTextHooked = true
-			local function hideText(obj)
-				if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
-					local function check()
-						local txt = string.lower(obj.Text)
-						if string.find(txt, "try again") or string.find(txt, "soon") then
-							obj.TextTransparency = 1
-							obj.Text = ""
+			pcall(function()
+				pcall(function()
+					sethiddenproperty(t, "SimulationRadius", 5000)
+				end)
+				if Settings["Random Devil Fruit"] then
+					local pg = t:FindFirstChild("PlayerGui")
+					local sw = pg and pg:FindFirstChild("SpinnerWindow")
+					if not sw or not sw.Enabled then
+						if tick() - (getgenv().__RandomFruitLastTry or 0) > 3 then
+							getgenv().__RandomFruitLastTry = tick()
+							RandomFruit()
+						end
+					elseif sw.Enabled and sw.AboveSpinner and sw.AboveSpinner.Navigation and sw.AboveSpinner.Navigation.CloseButton.Visible then
+						if Spinner and Spinner.Close then
+							Spinner:Close()
 						end
 					end
-					obj:GetPropertyChangedSignal("Text"):Connect(check)
-					check()
+					if not getgenv().__GachaTextHooked then
+						getgenv().__GachaTextHooked = true
+						local function hideText(obj)
+							if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+								local function check()
+									local txt = string.lower(obj.Text)
+									if string.find(txt, "try again") or string.find(txt, "soon") then
+										obj.TextTransparency = 1
+										obj.Text = ""
+									end
+								end
+								obj:GetPropertyChangedSignal("Text"):Connect(check)
+								check()
+							end
+						end
+						if pg then
+							for _, v in ipairs(pg:GetDescendants()) do
+								hideText(v)
+							end
+							pg.DescendantAdded:Connect(hideText)
+						end
+					end
 				end
-			end
-
-			if pg then
-				for _, v in ipairs(pg:GetDescendants()) do hideText(v) end
-				pg.DescendantAdded:Connect(hideText)
-			end
-		end
-	end
-end)
 				if Settings["Auto Trade Bone"] then
 					L.Remotes.CommF_:InvokeServer("Bones", "Buy", 1, 1)
 				end
@@ -32271,8 +33057,12 @@ end)
 					BuyFruitShop()
 				end
 				if Settings["Auto Store Fruit"] then
-					StoreFruit(t.Backpack)
-					StoreFruit(t.Character)
+					if t:FindFirstChild("Backpack") then
+						StoreFruit(t.Backpack)
+					end
+					if t.Character then
+						StoreFruit(t.Character)
+					end
 				end
 				if Settings["Auto Awake Fruit"] then
 					L.Remotes.CommF_:InvokeServer("Awakener", "Check")
@@ -32296,9 +33086,6 @@ end)
 					end
 				end
 			end)
-			if T then
-				print(T)
-			end
 		end
 	end)
 end
