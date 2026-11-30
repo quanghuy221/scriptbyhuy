@@ -7649,7 +7649,7 @@ function BringMob(Q)
 		table.insert(d, Q)
 	end
 	local buddhaFarm = BuddhaFarmOn()
-	local I = buddhaFarm and math.huge or (Settings["Bring Mob Count"] or 6)
+	local I = buddhaFarm and math.huge or (Settings["Bring Mob Count"] or 2)
 	local _, o = 500 -- [EDIT] Bring Mob Range = 500 (goc: Buddha 500 / Count>2: 350 / con lai: 200)
 	if
 		game:GetService("Players").LocalPlayer.Data.Race.Value == "Cyborg"
@@ -8051,7 +8051,7 @@ SettingFarmMainSection.CreateToggle(
 	end
 )
 SettingFarmMainSection.CreateSlider(
-	{ Title = "Bring Mob Count", Min = 2, Max = 6, Default = Settings["Bring Mob Count"] or 2, Precise = true },
+	{ Title = "Bring Mob Count", Min = 2, Max = 6, Default = Settings["Bring Mob Count"] or 6, Precise = true },
 	function(I)
 		SaveSettings("Bring Mob Count", I)
 	end
