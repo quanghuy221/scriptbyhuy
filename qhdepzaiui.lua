@@ -244,7 +244,7 @@ tbl4.Gui.Name = "Nousigi Hub GUI"
 tbl4.Gui.Enabled = false
 getgenv().ReadyForGuiLoaded = false
 
-spawn(function()
+task.spawn(function()
     repeat
         task.wait()
     until getgenv().ReadyForGuiLoaded
@@ -363,7 +363,6 @@ tbl3.DestroyUI = function()
     end
 end
 
-game:GetService("UserInputService")
 local flag = false
 local v2 = nil
 local position = nil
@@ -569,7 +568,7 @@ local function fn3(arg)
 
     local function fn4()
         TweenService:Create(frame4, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {Position = UDim2.new(1, 0, 0, 0)}):Play()
-        wait(0.25)
+        task.wait(0.25)
         frame3:Destroy()
     end
 
@@ -586,23 +585,23 @@ local function fn3(arg)
     end)
 
     textButton2.MouseButton1Click:Connect(function()
-        wait(0.25)
+        task.wait(0.25)
         fn4()
     end)
 
-    spawn(function()
-        wait(n4)
+    task.spawn(function()
+        task.wait(n4)
         fn4()
     end)
 end
 
 tbl3.CreateNoti = function(arg, arg2)
     if not getgenv().Config or arg2 then
-        local ok, result = pcall(function()
+        local ok = pcall(function()
             fn3(arg)
         end)
 
-        if result then
+        if not ok then
             pcall(function()
                 local StarterGui = game:GetService("StarterGui")
                 local setCore = StarterGui.SetCore
@@ -663,10 +662,8 @@ tbl3.CreateMain = function(arg)
     imageLabel2.ScaleType = Enum.ScaleType.Slice
     imageLabel2.SliceCenter = Rect.new(15, 15, 175, 175)
     imageLabel2.SliceScale = 1.3
-    imageLabel2.ImageColor3 = getgenv().UIColor["Border Color"]
-    imageLabel2.ImageTransparency = 1
     imageLabel2.ImageColor3 = getgenv().UIColor["Title Text Color"]
-    textLabel.Text = "<font color=\"rgb(" .. (tostring(tbl4.Getcolor(getgenv().UIColor["Title Text Color"])[1]) .. "," .. tostring(tbl4.Getcolor(getgenv().UIColor["Title Text Color"])[2]) .. "," .. tostring(tbl4.Getcolor(getgenv().UIColor["Title Text Color"])[3])) .. ")\">QHuy Hub</font> " .. getgenv().MainDesc
+    imageLabel2.ImageTransparency = 1
     local imageLabel4 = Instance.new("ImageLabel")
     imageLabel4.Name = "MainContainer"
     imageLabel4.Parent = frame3
@@ -733,11 +730,6 @@ tbl3.CreateMain = function(arg)
     frame9.BorderSizePixel = 0
     frame9.Position = UDim2.new(0, 0, 1, -1)
     frame9.Size = UDim2.new(1, 0, 0, 1)
-    local uiStroke2 = Instance.new("UIStroke")
-    uiStroke2.Parent = textLabel
-    uiStroke2.Thickness = 1
-    uiStroke2.Transparency = 0.85
-    uiStroke2.Color = Color3.new(0, 0, 0)
     imageLabel3.Name = "Ruafimg"
     imageLabel3.Parent = frame4
     imageLabel3.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -772,6 +764,11 @@ tbl3.CreateMain = function(arg)
     textLabel.TextXAlignment = Enum.TextXAlignment.Left
     textLabel.TextColor3 = getgenv().UIColor["GUI Text Color"]
     textLabel.Text = "<font color=\"rgb(" .. (tostring(tbl4.Getcolor(getgenv().UIColor["Title Text Color"])[1]) .. "," .. tostring(tbl4.Getcolor(getgenv().UIColor["Title Text Color"])[2]) .. "," .. tostring(tbl4.Getcolor(getgenv().UIColor["Title Text Color"])[3])) .. ")\">QHuy Hub</font> " .. getgenv().MainDesc
+    local uiStroke2 = Instance.new("UIStroke")
+    uiStroke2.Parent = textLabel
+    uiStroke2.Thickness = 1
+    uiStroke2.Transparency = 0.85
+    uiStroke2.Color = Color3.new(0, 0, 0)
     frame5.Name = "Background1"
     frame5.Parent = frame8
     frame5.Position = UDim2.new(0, 5, 0, 0)
@@ -989,7 +986,6 @@ tbl3.CreateMain = function(arg)
                                         flag4 = true
                                         break
                                     end
-                                    continue
                                 end
 
                                 v26 = v29
@@ -1111,7 +1107,6 @@ tbl3.CreateMain = function(arg)
             textLabel3.Size = UDim2.new(1, 0, 1, 0)
             textLabel3.Font = Enum.Font.GothamBold
             textLabel3.Text = text2
-            textLabel3.TextColor3 = Color3.fromRGB(230, 230, 230)
             textLabel3.TextSize = 14
             textLabel3.TextXAlignment = Enum.TextXAlignment.Left
             textLabel3.TextColor3 = getgenv().UIColor["GUI Text Color"]
@@ -1269,33 +1264,21 @@ tbl3.CreateMain = function(arg)
             end)
 
             textButton3.MouseButton1Click:Connect(function()
-                local flag3
-
-                if flag2 then
-                    flag3 = false
-                else
-                    flag3 = true
-                end
-
-                flag2 = flag3
-                local v9 = flag2
-                local udim26 = v9 and UDim2.new(0, 175, 0, 20) or UDim2.new(0, 20, 0, 20)
-                game.TweenService:Create(frame18, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Size = udim26}):Play()
+                flag2 = not flag2
+                local udim26 = flag2 and UDim2.new(0, 175, 0, 20) or UDim2.new(0, 20, 0, 20)
+                TweenService:Create(frame18, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Size = udim26}):Play()
             end)
 
             local function fn5()
-                local v9 = next
-                local children, v10 = scrollingFrame2:GetChildren()
-
-                for k, v11 in v9, children, v10 do
-                    if not v11:IsA("UIListLayout") then
-                        v11.Visible = false
+                for _, child in ipairs(scrollingFrame2:GetChildren()) do
+                    if not child:IsA("UIListLayout") then
+                        child.Visible = false
                     end
                 end
             end
 
             local function fn6()
-                for k, child in pairs(scrollingFrame2:GetChildren()) do
+                for _, child in ipairs(scrollingFrame2:GetChildren()) do
                     if not child:IsA("UIListLayout") and string.find(string.lower(child.Name), string.lower(textBox2.Text)) then
                         child.Visible = true
                     end
@@ -1307,7 +1290,7 @@ tbl3.CreateMain = function(arg)
                 fn6()
             end)
 
-            for k, child in pairs(scrollingFrame:GetChildren()) do
+            for k, child in ipairs(scrollingFrame:GetChildren()) do
                 if not child:IsA("UIListLayout") and k == 2 then
                     child.Frame.Line.PageInLine.BackgroundTransparency = 0
                 end
@@ -1318,13 +1301,10 @@ tbl3.CreateMain = function(arg)
                     uiPageLayout:JumpTo(frame17)
                 end
 
-                local v9 = next
-                local children, v10 = scrollingFrame:GetChildren()
-
-                for k, v11 in v9, children, v10 do
-                    if v11:FindFirstChild("Frame") and v11.Frame:FindFirstChild("Line") and v11.Frame.Line:FindFirstChild("PageInLine") then
-                        local n10 = v11.Name == text2 .. "_Control" and 0 or 1
-                        TweenService:Create(v11.Frame.Line.PageInLine, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {BackgroundTransparency = n10}):Play()
+                for _, child in ipairs(scrollingFrame:GetChildren()) do
+                    if child:FindFirstChild("Frame") and child.Frame:FindFirstChild("Line") and child.Frame.Line:FindFirstChild("PageInLine") then
+                        local n10 = child.Name == text2 .. "_Control" and 0 or 1
+                        TweenService:Create(child.Frame.Line.PageInLine, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {BackgroundTransparency = n10}):Play()
                     end
                 end
 
@@ -1362,16 +1342,14 @@ tbl3.CreateMain = function(arg)
                     textLabel5.Font = Enum.Font.GothamBold
                     textLabel5.Text = text4
                     textLabel5.TextSize = 14
-                    local sectionTextColor = arg5 and arg5 or getgenv().UIColor["Section Text Color"]
-                    textLabel5.TextColor3 = sectionTextColor
+                    textLabel5.TextColor3 = arg5 or getgenv().UIColor["Section Text Color"]
                     frame22.Name = "Linesec"
                     frame22.Parent = frame21
                     frame22.AnchorPoint = Vector2.new(0.5, 1)
                     frame22.BorderSizePixel = 0
                     frame22.Position = UDim2.new(0.5, 0, 1, -2)
                     frame22.Size = UDim2.new(1, -10, 0, 2)
-                    local sectionUnderlineColor = arg5 and arg5 or getgenv().UIColor["Section Underline Color"]
-                    frame22.BackgroundColor3 = sectionUnderlineColor
+                    frame22.BackgroundColor3 = arg5 or getgenv().UIColor["Section Underline Color"]
                     local uiStroke5 = Instance.new("UIStroke")
                     uiStroke5.Parent = frame20
                     uiStroke5.Color = getgenv().UIColor["Border Color"]
@@ -1416,7 +1394,7 @@ tbl3.CreateMain = function(arg)
                     imageLabel8.Position = UDim2.new(0.5, 0, 0.5, 0)
                     imageLabel8.AnchorPoint = Vector2.new(0.5, 0.5)
                     imageLabel8.ZIndex = frame22.ZIndex - 1
-                    local n10 = nil
+                    local n10 = 30
                     local flag4 = false
 
                     if flag3 then
@@ -1476,38 +1454,17 @@ tbl3.CreateMain = function(arg)
                         imageButton2.ImageTransparency = 0
 
                         textButton4.MouseButton1Down:Connect(function()
-                            local flag5
-
-                            if flag4 then
-                                flag5 = false
-                            else
-                                flag5 = true
-                            end
-
-                            flag4 = flag5
-                            local create = TweenService.Create
-                            local tweenInfo = TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"] / 2)
-                            local tbl7 = {}
-                            local v9 = flag4
-                            local imageTransparency = v9 and 0 or 1
-                            tbl7.ImageTransparency = imageTransparency
-                            create(TweenService, imageButton, tweenInfo, tbl7):Play()
-                            wait(getgenv().UIColor["Tween Animation 1 Speed"] / 4)
-                            local create2 = TweenService.Create
-                            local tweenInfo2 = TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"] / 2)
-                            local tbl8 = {}
-                            local v10 = flag4
-                            local imageTransparency2 = v10 and 1 or 0
-                            tbl8.ImageTransparency = imageTransparency2
-                            create2(TweenService, imageButton2, tweenInfo2, tbl8):Play()
-                            local create3 = TweenService.Create
-                            local tweenInfo3 = TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"])
-                            local tbl9 = {}
-                            local udim26 = UDim2.new
-                            local v11 = flag4
-                            local n11 = v11 and n10 or 30
-                            tbl9.Size = udim26(1, -5, 0, n11)
-                            create3(TweenService, frame20, tweenInfo3, tbl9):Play()
+                            flag4 = not flag4
+                            TweenService:Create(imageButton, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"] / 2), {
+                                ImageTransparency = flag4 and 0 or 1,
+                            }):Play()
+                            task.wait(getgenv().UIColor["Tween Animation 1 Speed"] / 4)
+                            TweenService:Create(imageButton2, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"] / 2), {
+                                ImageTransparency = flag4 and 1 or 0,
+                            }):Play()
+                            TweenService:Create(frame20, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
+                                Size = UDim2.new(1, -5, 0, flag4 and n10 or 30),
+                            }):Play()
                         end)
                     end
 
@@ -1672,24 +1629,14 @@ tbl3.CreateMain = function(arg)
                                 local udim26 = arg8 and UDim2.new(0.8, 0, 0.8, 0) or UDim2.new(0, 0, 0, 0)
                                 local udim27 = UDim2.new(0.5, 0, 0.5, 0)
                                 local vector2 = Vector2.new(0.5, 0.5)
-                                game.TweenService:Create(frame27, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {Size = udim26, Position = udim27, AnchorPoint = vector2}):Play()
+                                TweenService:Create(frame27, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {Size = udim26, Position = udim27, AnchorPoint = vector2}):Play()
                                 fn7(arg8)
                             end
 
-                            if fn7 then
-                                fn8(default)
-                            end
+                            fn8(default)
 
                             local function fn9()
-                                local flag5
-
-                                if default then
-                                    flag5 = false
-                                else
-                                    flag5 = true
-                                end
-
-                                default = flag5
+                                default = not default
                                 fn8(default)
                             end
 
@@ -1711,14 +1658,13 @@ tbl3.CreateMain = function(arg)
                             arg6.FunctionCreate = functionCreate
                             arg6.Page_Name = text2
                             arg6.Section_Name = text4
-                            tbl3:RegisterOption(arg6, callback)
+                            tbl3:RegisterOption(arg6, fn7)
                             return functionCreate
                         end,
                         CreateButton = function(arg6, arg7)
                             local title = arg6.Title
                             local icon = arg6.Icon
                             local fn7 = arg7 or function() end
-                            local v9 = fn7
                             arg6.Page_Name = text2
                             arg6.Section_Name = text4
                             arg6.Button = true
@@ -1747,19 +1693,13 @@ tbl3.CreateMain = function(arg)
                             frame24.AnchorPoint = Vector2.new(0.5, 0.5)
                             frame24.Position = UDim2.new(0.5, 0, 0.5, 0)
                             frame24.Size = UDim2.new(1, -10, 1, 0)
-                            local uiColor = getgenv().UIColor
-                            local background2Color3 = uiColor and getgenv().UIColor["Background 2 Color"] or Color3.fromRGB(32, 34, 41)
-                            frame24.BackgroundColor3 = background2Color3
-                            local uiColor2 = getgenv().UIColor
-                            local background1Transparency = uiColor2 and getgenv().UIColor["Background 1 Transparency"] or 0.2
-                            frame24.BackgroundTransparency = background1Transparency
+                            frame24.BackgroundColor3 = getgenv().UIColor and getgenv().UIColor["Background 2 Color"] or Color3.fromRGB(32, 34, 41)
+                            frame24.BackgroundTransparency = getgenv().UIColor and getgenv().UIColor["Background 1 Transparency"] or 0.2
                             uiCorner10.CornerRadius = UDim.new(0, 10)
                             uiCorner10.Parent = frame24
                             frame25.Name = "RowHover"
                             frame25.Parent = frame24
-                            local uiColor3 = getgenv().UIColor
-                            local background3Color = uiColor3 and getgenv().UIColor["Background 3 Color"] or Color3.fromRGB(255, 255, 255)
-                            frame25.BackgroundColor3 = background3Color
+                            frame25.BackgroundColor3 = getgenv().UIColor and getgenv().UIColor["Background 3 Color"] or Color3.fromRGB(255, 255, 255)
                             frame25.BackgroundTransparency = 1
                             frame25.Size = UDim2.new(1, 0, 1, 0)
                             frame25.ZIndex = frame24.ZIndex + 1
@@ -1771,13 +1711,10 @@ tbl3.CreateMain = function(arg)
                             textLabel6.Position = UDim2.new(0, 12, 0, 0)
                             textLabel6.Size = UDim2.new(1, -110, 1, 0)
                             textLabel6.Font = Enum.Font.GothamBold
-                            local text5 = title or "Button"
-                            textLabel6.Text = text5
+                            textLabel6.Text = title or "Button"
                             textLabel6.TextSize = 14
                             textLabel6.TextXAlignment = Enum.TextXAlignment.Left
-                            local uiColor4 = getgenv().UIColor
-                            local guiTextColor = uiColor4 and getgenv().UIColor["GUI Text Color"] or Color3.fromRGB(238, 241, 248)
-                            textLabel6.TextColor3 = guiTextColor
+                            textLabel6.TextColor3 = getgenv().UIColor and getgenv().UIColor["GUI Text Color"] or Color3.fromRGB(238, 241, 248)
 
                             if getgenv().UIColor and getgenv().UIColor["Text Stroke Transparency"] then
                                 textLabel6.TextStrokeTransparency = getgenv().UIColor["Text Stroke Transparency"]
@@ -1829,8 +1766,7 @@ tbl3.CreateMain = function(arg)
                             textButton4.Size = UDim2.new(1, 0, 1, 0)
                             textButton4.AutoButtonColor = false
                             textButton4.Font = Enum.Font.GothamBold
-                            local text6 = icon and (typeof(icon) == "string" and string.find(icon, "rbxassetid://") == 1) and "" or "Click"
-                            textButton4.Text = text6
+                            textButton4.Text = (icon and (typeof(icon) == "string" and string.find(icon, "rbxassetid://") == 1)) and "" or "Click"
                             textButton4.TextSize = 13
                             textButton4.TextColor3 = Color3.fromRGB(18, 20, 25)
                             textButton4.TextXAlignment = Enum.TextXAlignment.Center
@@ -1903,24 +1839,22 @@ tbl3.CreateMain = function(arg)
                                     frame28:Destroy()
                                 end)
 
-                                task.defer(v9)
+                                task.defer(fn7)
                                 task.wait(0.08)
                                 tween:Play()
                             end)
 
-                            arg6.FunctionCreate = {
+                            local functionCreate = {
                                 GetText = function()
                                     return textLabel6
                                 end,
                             }
-
-                            tbl3:RegisterOption(arg6, v9)
+                            arg6.FunctionCreate = functionCreate
+                            tbl3:RegisterOption(arg6, fn7)
+                            return functionCreate
                         end,
                         CreateLabel = function(arg6)
-                            local v9 = tostring
-                            local title = arg6.Title
-                            local str2 = title or "Label"
-                            local v10 = v9(str2)
+                            local v10 = tostring(arg6.Title or "Label")
                             local frame23 = Instance.new("Frame")
                             local frame24 = Instance.new("Frame")
                             local uiCorner10 = Instance.new("UICorner")
@@ -1936,16 +1870,9 @@ tbl3.CreateMain = function(arg)
                             frame24.AnchorPoint = Vector2.new(0.5, 0)
                             frame24.Position = UDim2.new(0.5, 0, 0, 0)
                             frame24.Size = UDim2.new(1, -10, 0, -10)
-                            local color = arg6.Color
-                            local background2Color3 = color or getgenv().UIColor["Background 2 Color"]
-                            frame24.BackgroundColor3 = background2Color3
+                            frame24.BackgroundColor3 = arg6.Color or getgenv().UIColor["Background 2 Color"]
                             frame24.AutomaticSize = Enum.AutomaticSize.Y
-                            frame24.BackgroundTransparency = getgenv().UIColor["Background 1 Transparency"]
-
-                            if arg6.Invisible then
-                                frame24.BackgroundTransparency = 1
-                            end
-
+                            frame24.BackgroundTransparency = arg6.Invisible and 1 or getgenv().UIColor["Background 1 Transparency"]
                             uiCorner10.CornerRadius = UDim.new(0, 6)
                             uiCorner10.Parent = frame24
                             uiStroke6.Parent = frame24
@@ -1963,9 +1890,7 @@ tbl3.CreateMain = function(arg)
                             textLabel6.TextXAlignment = Enum.TextXAlignment.Left
                             textLabel6.AutomaticSize = Enum.AutomaticSize.Y
                             textLabel6.TextWrapped = true
-                            local textColor = arg6.TextColor
-                            local labelColor = textColor or getgenv().UIColor["Label Color"]
-                            textLabel6.TextColor3 = labelColor
+                            textLabel6.TextColor3 = arg6.TextColor or getgenv().UIColor["Label Color"]
                             textLabel6.TextStrokeTransparency = getgenv().UIColor["Text Stroke Transparency"]
 
                             if arg6.Invisible then
@@ -1983,12 +1908,10 @@ tbl3.CreateMain = function(arg)
                                     textLabel6.TextColor3 = textColor3
                                 end,
                                 Highlight = function(arg7)
-                                    local create = TweenService.Create
-                                    local tweenInfo = TweenInfo.new(0.25)
-                                    local tbl7 = {Transparency = 0.2}
-                                    local pageSelectedColor = arg7 or getgenv().UIColor["Page Selected Color"]
-                                    tbl7.Color = pageSelectedColor
-                                    create(TweenService, uiStroke6, tweenInfo, tbl7):Play()
+                                    TweenService:Create(uiStroke6, TweenInfo.new(0.25), {
+                                        Transparency = 0.2,
+                                        Color = arg7 or getgenv().UIColor["Page Selected Color"],
+                                    }):Play()
                                     TweenService:Create(frame24, TweenInfo.new(0.25), {BackgroundTransparency = 0.15}):Play()
                                 end,
                             }
@@ -1997,25 +1920,19 @@ tbl3.CreateMain = function(arg)
                             arg6.Section_Name = text4
                             arg6.TextLabel = true
                             arg6.FunctionCreate = functionCreate
-                            tbl3:RegisterOption(arg6, Callback)
+                            tbl3:RegisterOption(arg6, nil)
                             return functionCreate
                         end,
                         CreateDropdown = function(arg6, arg7)
                             local str2 = tostring(arg6.Title)
-                            local list = arg6.List
-                            local search = arg6.Search
-                            local flag5 = search or false
-                            local selected = arg6.Selected
-                            local flag6 = selected or false
-                            local slider = arg6.Slider
-                            local flag7 = slider or false
-                            local sliderRelease = arg6.SliderRelease
-                            local flag8 = sliderRelease or false
+                            local list = arg6.List or {}
+                            local flag5 = arg6.Search or false
+                            local flag6 = arg6.Selected or false
+                            local flag7 = arg6.Slider or false
+                            local flag8 = arg6.SliderRelease or false
                             local default = arg6.Default
-                            local priority = arg6.Priority
-                            local flag9 = priority or false
+                            local flag9 = arg6.Priority or false
                             local fn7 = arg7 or function() end
-                            local indexTable = arg6.IndexTable
                             local sortPairs = arg6.SortPairs or pairs
                             local frame23 = Instance.new("Frame")
                             local frame24 = Instance.new("Frame")
@@ -2037,14 +1954,7 @@ tbl3.CreateMain = function(arg)
                                 end
                             end
 
-                            local textBox3
-
-                            if flag5 then
-                                textBox3 = Instance.new("TextBox")
-                            else
-                                textBox3 = Instance.new("TextLabel")
-                            end
-
+                            local textBox3 = flag5 and Instance.new("TextBox") or Instance.new("TextLabel")
                             frame23.Name = str2 .. "DropdownFrame"
                             frame23.Parent = frame20
                             frame23.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
@@ -2074,8 +1984,7 @@ tbl3.CreateMain = function(arg)
                             textBox3.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
                             textBox3.BackgroundTransparency = 1
                             textBox3.Position = UDim2.new(0, 10, 0, 0)
-                            local udim26 = UDim2.new(1, -40, 1, 0)
-                            textBox3.Size = udim26
+                            textBox3.Size = UDim2.new(1, -40, 1, 0)
                             textBox3.Font = Enum.Font.GothamBlack
                             textBox3.Text = ""
                             textBox3.TextSize = 14
@@ -2087,9 +1996,8 @@ tbl3.CreateMain = function(arg)
 
                             if flag9 then
                                 tbl9 = {}
-
                                 if typeof(default) == "table" then
-                                    for i, v9 in ipairs(default) do
+                                    for _, v9 in ipairs(default) do
                                         table.insert(tbl9, v9)
                                     end
                                 end
@@ -2099,26 +2007,11 @@ tbl3.CreateMain = function(arg)
                                 stringValue.Value = default
                             end
 
-                            if flag6 then
-                                if flag5 then
-                                    textBox3.PlaceholderColor3 = getgenv().UIColor["Placeholder Text Color"]
-                                    local v9 = tostring
-                                    local str3 = default or ""
-                                    textBox3.PlaceholderText = str2 .. ": " .. v9(str3)
-                                else
-                                    local v9 = tostring
-                                    local str3 = default or ""
-                                    textBox3.Text = str2 .. ": " .. v9(str3)
-                                end
-                            elseif flag5 then
+                            if flag5 then
                                 textBox3.PlaceholderColor3 = getgenv().UIColor["Placeholder Text Color"]
-                                local v9 = tostring
-                                local str3 = default or ""
-                                textBox3.PlaceholderText = str2 .. ": " .. v9(str3)
+                                textBox3.PlaceholderText = str2 .. ": " .. tostring(default or "")
                             else
-                                local v9 = tostring
-                                local str3 = default or ""
-                                textBox3.Text = str2 .. ": " .. v9(str3)
+                                textBox3.Text = str2 .. ": " .. tostring(default or "")
                             end
 
                             textBox3.TextColor3 = getgenv().UIColor["Text Color"]
@@ -2135,10 +2028,8 @@ tbl3.CreateMain = function(arg)
                             textButton4.Parent = frame25
                             textButton4.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
                             textButton4.BackgroundTransparency = 1
-                            local udim27 = flag5 and UDim2.new(0, 30, 0, 30) or UDim2.new(1, 0, 1, 0)
-                            textButton4.Size = udim27
-                            local udim28 = flag5 and UDim2.new(1, -35, 0, 0) or UDim2.new(0, 0, 0, 0)
-                            textButton4.Position = udim28
+                            textButton4.Size = flag5 and UDim2.new(0, 30, 0, 30) or UDim2.new(1, 0, 1, 0)
+                            textButton4.Position = flag5 and UDim2.new(1, -35, 0, 0) or UDim2.new(0, 0, 0, 0)
                             textButton4.Font = Enum.Font.GothamBold
                             textButton4.Text = ""
                             textButton4.TextColor3 = Color3.fromRGB(230, 230, 230)
@@ -2187,51 +2078,35 @@ tbl3.CreateMain = function(arg)
                                     tbl10[k] = nil
                                 end
 
-                                for k, child in sortPairs(frame27:GetChildren()) do
+                                for _, child in sortPairs(frame27:GetChildren()) do
                                     if not child:IsA("UIListLayout") and not child:IsA("UIPadding") and not child:IsA("UIGridLayout") then
                                         child.Visible = false
                                     end
                                 end
 
-                                local v9 = string.lower(textBox3.Text)
-                                textBox3.Text = v9
+                                textBox3.Text = string.lower(textBox3.Text)
                             end
 
                             local function fn9()
-                                for k, v9 in sortPairs(tbl11) do
+                                for _, v9 in sortPairs(tbl11) do
                                     if string.find(v9, textBox3.Text) then
                                         table.insert(tbl10, v9)
                                     end
                                 end
 
-                                local v9, v10, v11 = sortPairs(frame27:GetChildren())
-                                local v12 = v11
-                                local v13 = v9
-                                local v14 = v10
-
-                                while true do
-                                    local v15, v16 = v13(v14, v12)
-                                    if v15 == nil then
-                                        break
-                                    end
-
-                                    for k, v17 in sortPairs(tbl10) do
-                                        if v17 == v16.Name then
-                                            v16.Visible = true
+                                for _, child in sortPairs(frame27:GetChildren()) do
+                                    for _, v17 in sortPairs(tbl10) do
+                                        if v17 == child.Name then
+                                            child.Visible = true
                                         end
                                     end
-
-                                    v12 = v15
                                 end
                             end
 
                             local function fn10()
-                                local v9 = next
-                                local children, v10 = frame27:GetChildren()
-
-                                for k, v11 in v9, children, v10 do
-                                    if v11:IsA("Frame") then
-                                        v11:Destroy()
+                                for _, child in ipairs(frame27:GetChildren()) do
+                                    if child:IsA("Frame") then
+                                        child:Destroy()
                                     end
                                 end
                             end
@@ -2240,8 +2115,7 @@ tbl3.CreateMain = function(arg)
                             local fn11
 
                             fn11 = function(arg8)
-                                local v9 = arg8 or sortPairs
-                                sortPairs = v9
+                                sortPairs = arg8 or sortPairs
                                 fn10()
                                 tbl11 = {}
 
@@ -2279,10 +2153,8 @@ tbl3.CreateMain = function(arg)
                                         frame29.Name = "SampleItemBG"
                                         frame29.Parent = frame28
                                         frame29.AnchorPoint = Vector2.new(0.5, 0.5)
-                                        local dropdownSelectedCheckColor = v11 and getgenv().UIColor["Dropdown Selected Check Color"] or Color3.fromRGB(255, 255, 255)
-                                        frame29.BackgroundColor3 = dropdownSelectedCheckColor
-                                        local backgroundTransparency2 = v11 and 0.5 or 1
-                                        frame29.BackgroundTransparency = backgroundTransparency2
+                                        frame29.BackgroundColor3 = v11 and getgenv().UIColor["Dropdown Selected Check Color"] or Color3.fromRGB(255, 255, 255)
+                                        frame29.BackgroundTransparency = v11 and 0.5 or 1
                                         frame29.BorderColor3 = Color3.fromRGB(27, 42, 53)
                                         frame29.Position = UDim2.new(0.5, 0, 0.5, 0)
                                         frame29.Size = UDim2.new(1, 0, 1, 0)
@@ -2313,8 +2185,7 @@ tbl3.CreateMain = function(arg)
                                         imageButton.ImageColor3 = getgenv().UIColor["Dropdown Selected Color"]
                                         imageButton.ImageRectOffset = Vector2.new(312, 4)
                                         imageButton.ImageRectSize = Vector2.new(24, 24)
-                                        local imageTransparency = v11 and 0 or 1
-                                        imageButton.ImageTransparency = imageTransparency
+                                        imageButton.ImageTransparency = v11 and 0 or 1
                                         textButton5.Name = "SampleItemButton"
                                         textButton5.Parent = frame28
                                         textButton5.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -2344,41 +2215,19 @@ tbl3.CreateMain = function(arg)
                                         end)
 
                                         textButton5.MouseButton1Click:Connect(function()
-                                            local flag11
+                                            v11 = not v11
+                                            TweenService:Create(imageButton, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
+                                                ImageTransparency = v11 and 0 or 1,
+                                            }):Play()
+                                            TweenService:Create(frame29, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
+                                                BackgroundColor3 = v11 and getgenv().UIColor["Dropdown Selected Check Color"] or Color3.fromRGB(255, 255, 255),
+                                            }):Play()
+                                            TweenService:Create(frame29, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
+                                                BackgroundTransparency = v11 and 0.5 or 1,
+                                            }):Play()
 
-                                            if v11 then
-                                                flag11 = false
-                                            else
-                                                flag11 = true
-                                            end
-
-                                            v11 = flag11
-                                            local create = TweenService.Create
-                                            local tweenInfo = TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"])
-                                            local tbl13 = {}
-                                            local v12 = v11
-                                            local imageTransparency2 = v12 and 0 or 1
-                                            tbl13.ImageTransparency = imageTransparency2
-                                            create(TweenService, imageButton, tweenInfo, tbl13):Play()
-                                            local create2 = TweenService.Create
-                                            local tweenInfo2 = TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"])
-                                            local tbl14 = {}
-                                            local v13 = v11
-                                            local dropdownSelectedCheckColor2 = v13 and getgenv().UIColor["Dropdown Selected Check Color"] or Color3.fromRGB(255, 255, 255)
-                                            tbl14.BackgroundColor3 = dropdownSelectedCheckColor2
-                                            create2(TweenService, frame29, tweenInfo2, tbl14):Play()
-                                            local create3 = TweenService.Create
-                                            local tweenInfo3 = TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"])
-                                            local tbl15 = {}
-                                            local v14 = v11
-                                            local backgroundTransparency3 = v14 and 0.5 or 1
-                                            tbl15.BackgroundTransparency = backgroundTransparency3
-                                            create3(TweenService, frame29, tweenInfo3, tbl15):Play()
-
-                                            if fn7 then
-                                                fn7(k, v11)
-                                                tbl12[k] = v11
-                                            end
+                                            fn7(k, v11)
+                                            tbl12[k] = v11
 
                                             if flag5 then
                                                 textBox3.PlaceholderText = str2 .. ": "
@@ -2389,16 +2238,11 @@ tbl3.CreateMain = function(arg)
                                     end
                                 elseif flag7 then
                                     for k, v10 in sortPairs(tbl12) do
-                                        local str3 = tostring(v10.Title)
-                                        local text5 = str3 or ""
-                                        local num = tonumber(v10.Min)
-                                        local n11 = num or 0
-                                        local num2 = tonumber(v10.Max)
-                                        local n12 = num2 or 100
-                                        local precise = v10.Precise
-                                        local flag11 = precise or false
-                                        local num3 = tonumber(v10.Default)
-                                        local v11 = num3 or n11
+                                        local text5 = tostring(v10.Title or "")
+                                        local n11 = tonumber(v10.Min) or 0
+                                        local n12 = tonumber(v10.Max) or 100
+                                        local flag11 = v10.Precise or false
+                                        local v11 = tonumber(v10.Default) or n11
                                         local frame28 = Instance.new("Frame")
                                         local uiCorner12 = Instance.new("UICorner")
                                         local frame29 = Instance.new("Frame")
@@ -2503,140 +2347,75 @@ tbl3.CreateMain = function(arg)
                                             tbl7[k] = default2
                                         end
 
-                                        if v11 then
-                                            if v11 <= n11 then
-                                                v11 = n11
-                                            elseif n12 <= v11 then
-                                                v11 = n12
+                                        v11 = math.clamp(v11, n11, n12)
+                                        frame31.Size = UDim2.new(1 - (n12 - v11) / (n12 - n11), 0, 0, 6)
+                                        fn12(v11)
+
+                                        local flag12 = false
+                                        local v12 = nil
+                                        local n13 = 0
+
+                                        textButton5.InputBegan:Connect(function(input)
+                                            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                                                n13 = tick()
+
+                                                input.Changed:Connect(function()
+                                                    if input.UserInputState == Enum.UserInputState.End then
+                                                        flag12 = false
+                                                        n13 = 0
+                                                    end
+                                                end)
+                                            end
+                                        end)
+
+                                        textButton5.InputEnded:Connect(function(input)
+                                            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                                                flag12 = false
+                                                n13 = 0
+                                            end
+                                        end)
+
+                                        textButton5.InputChanged:Connect(function(input)
+                                            if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+                                                v12 = input
+                                            end
+                                        end)
+
+                                        RunService.RenderStepped:Connect(function()
+                                            if n13 > 0 and tick() - n13 >= 0 and not flag12 then
+                                                flag12 = true
                                             end
 
-                                            frame31.Size = UDim2.new(1 - (n12 - v11) / (n12 - n11), 0, 0, 6)
-                                            fn12(v11)
-                                        end
+                                            if flag12 and v12 then
+                                                local n14 = (n12 - n11) / 365 * frame31.AbsoluteSize.X + n11
+                                                local n15 = flag11 and tonumber(string.format("%.1f", n14)) or math.floor(n14)
+                                                fn12(n15)
+                                                frame31.Size = UDim2.new(0, math.clamp(v12.Position.X - frame31.AbsolutePosition.X, 0, 365), 0, 6)
 
-                                        if flag8 then
-                                            local flag12 = false
-                                            local v12 = nil
-                                            local n13 = 0
-
-                                            textButton5.InputBegan:Connect(function(input)
-                                                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                                                    n13 = tick()
-
-                                                    input.Changed:Connect(function()
-                                                        if input.UserInputState == Enum.UserInputState.End then
-                                                            flag12 = false
-                                                            n13 = 0
-                                                        end
-                                                    end)
-                                                end
-                                            end)
-
-                                            textButton5.InputEnded:Connect(function(input)
-                                                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                                                    flag12 = false
-                                                    n13 = 0
-                                                end
-                                            end)
-
-                                            textButton5.InputChanged:Connect(function(input)
-                                                if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-                                                    v12 = input
-                                                end
-                                            end)
-
-                                            RunService.RenderStepped:Connect(function()
-                                                if n13 > 0 and tick() - n13 >= 0 and not flag12 then
-                                                    flag12 = true
-                                                end
-
-                                                if flag12 and v12 then
-                                                    local n14 = (n12 - n11) / 365 * frame31.AbsoluteSize.X + n11
-                                                    local n15 = flag11 and tonumber(string.format("%.1f", n14)) or math.floor(n14)
-                                                    fn12(n15)
-                                                    frame31.Size = UDim2.new(0, math.clamp(v12.Position.X - frame31.AbsolutePosition.X, 0, 365), 0, 6)
-
-                                                    fn7({
-                                                        Type = "SliderDropdown",
-                                                        KeyName = k,
-                                                        Value = n15,
-                                                        State = table.clone(tbl7),
-                                                    })
-                                                end
-                                            end)
-                                        else
-                                            local flag12 = false
-                                            local v12 = nil
-                                            local n13 = 0
-
-                                            textButton5.InputBegan:Connect(function(input)
-                                                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                                                    n13 = tick()
-
-                                                    input.Changed:Connect(function()
-                                                        if input.UserInputState == Enum.UserInputState.End then
-                                                            flag12 = false
-                                                            n13 = 0
-                                                        end
-                                                    end)
-                                                end
-                                            end)
-
-                                            textButton5.InputEnded:Connect(function(input)
-                                                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                                                    flag12 = false
-                                                    n13 = 0
-                                                end
-                                            end)
-
-                                            textButton5.InputChanged:Connect(function(input)
-                                                if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-                                                    v12 = input
-                                                end
-                                            end)
-
-                                            RunService.RenderStepped:Connect(function()
-                                                if n13 > 0 and tick() - n13 >= 0 and not flag12 then
-                                                    flag12 = true
-                                                end
-
-                                                if flag12 and v12 then
-                                                    local n14 = (n12 - n11) / 365 * frame31.AbsoluteSize.X + n11
-                                                    local n15 = flag11 and tonumber(string.format("%.1f", n14)) or math.floor(n14)
-                                                    fn12(n15)
-                                                    frame31.Size = UDim2.new(0, math.clamp(v12.Position.X - frame31.AbsolutePosition.X, 0, 365), 0, 6)
-
-                                                    fn7({
-                                                        Type = "SliderDropdown",
-                                                        KeyName = k,
-                                                        Value = n15,
-                                                        State = table.clone(tbl7),
-                                                    })
-                                                end
-                                            end)
-                                        end
+                                                fn7({
+                                                    Type = "SliderDropdown",
+                                                    KeyName = k,
+                                                    Value = n15,
+                                                    State = table.clone(tbl7),
+                                                })
+                                            end
+                                        end)
 
                                         local function fn13(arg9, arg10)
                                             local num4 = tonumber(arg9)
-                                            local v12 = num4
                                             if not num4 then
                                                 return
                                             end
 
-                                            if num4 <= n11 then
-                                                v12 = n11
-                                            elseif n12 <= num4 then
-                                                v12 = n12
-                                            end
-
-                                            frame31.Size = UDim2.new(1 - (n12 - v12) / (n12 - n11), 0, 0, 6)
-                                            fn12(v12)
+                                            local clamped = math.clamp(num4, n11, n12)
+                                            frame31.Size = UDim2.new(1 - (n12 - clamped) / (n12 - n11), 0, 0, 6)
+                                            fn12(clamped)
 
                                             if arg10 then
                                                 fn7({
                                                     Type = "SliderDropdown",
                                                     KeyName = k,
-                                                    Value = v12,
+                                                    Value = clamped,
                                                     State = table.clone(tbl7),
                                                 })
                                             end
@@ -2650,27 +2429,14 @@ tbl3.CreateMain = function(arg)
                                     end
                                 else
                                     local function fn12(arg9)
-                                        local flag11 = flag9 and table.find(tbl9, arg9) ~= nil
-                                        return flag11
+                                        return flag9 and table.find(tbl9, arg9) ~= nil
                                     end
 
                                     local function fn13(arg9)
-                                        local flag11
-
-                                        if flag9 then
-                                            flag11 = false
-                                        else
-                                            flag11 = true
-                                        end
-
-                                        if flag11 then
-                                            flag11 = stringValue.Value == arg9
-                                        end
-
-                                        return flag11
+                                        return (not flag9) and (stringValue.Value == arg9)
                                     end
 
-                                    for k, v10 in sortPairs(tbl12) do
+                                    for _, v10 in sortPairs(tbl12) do
                                         if typeof(v10) == "string" then
                                             local frame28 = Instance.new("Frame")
                                             local uiCorner12 = Instance.new("UICorner")
@@ -2720,9 +2486,7 @@ tbl3.CreateMain = function(arg)
                                             end
 
                                             if flag9 then
-                                                local v12 = tbl9
-                                                local tbl13 = v12 or {}
-                                                tbl9 = tbl13
+                                                tbl9 = tbl9 or {}
                                                 local v13 = table.find(tbl9, v10)
 
                                                 if v13 then
@@ -2799,14 +2563,10 @@ tbl3.CreateMain = function(arg)
                                             textButton5.MouseButton1Click:Connect(function()
                                                 if not flag9 then
                                                     if flag5 then
-                                                        local str3 = str2 .. ": " .. v10
-                                                        local placeholderText = str3 or ""
-                                                        textBox3.PlaceholderText = placeholderText
+                                                        textBox3.PlaceholderText = str2 .. ": " .. v10
                                                         stringValue.Value = v10
                                                     else
-                                                        local str3 = str2 .. ": " .. v10
-                                                        local text5 = str3 or ""
-                                                        textBox3.Text = text5
+                                                        textBox3.Text = str2 .. ": " .. v10
                                                         stringValue.Value = v10
                                                     end
 
@@ -2816,9 +2576,7 @@ tbl3.CreateMain = function(arg)
 
                                                     TweenService:Create(frame29, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {BackgroundTransparency = 0.5}):Play()
 
-                                                    if fn7 then
-                                                        fn7(v10)
-                                                    end
+                                                    fn7(v10)
 
                                                     if flag5 then
                                                         textBox3.Text = ""
@@ -2829,7 +2587,6 @@ tbl3.CreateMain = function(arg)
                                                 end
 
                                                 local v12 = table.find(tbl9, v10)
-
                                                 if v12 then
                                                     table.remove(tbl9, v12)
                                                 else
@@ -2837,18 +2594,13 @@ tbl3.CreateMain = function(arg)
                                                 end
 
                                                 if flag5 then
-                                                    local placeholderText = str2 .. ": " .. table.concat(tbl9, " > ")
-                                                    textBox3.PlaceholderText = placeholderText
+                                                    textBox3.PlaceholderText = str2 .. ": " .. table.concat(tbl9, " > ")
                                                 else
-                                                    local text5 = str2 .. ": " .. table.concat(tbl9, " > ")
-                                                    textBox3.Text = text5
+                                                    textBox3.Text = str2 .. ": " .. table.concat(tbl9, " > ")
                                                 end
 
                                                 fn11()
-
-                                                if fn7 then
-                                                    fn7(tbl9)
-                                                end
+                                                fn7(tbl9)
                                             end)
 
                                             if stringValue.Value == v10 then
@@ -2870,7 +2622,6 @@ tbl3.CreateMain = function(arg)
 
                             if flag9 and typeof(default) == "table" then
                                 local str3 = #default > 0 and table.concat(default, " > ") or "None"
-
                                 if flag5 then
                                     textBox3.PlaceholderText = str2 .. ": " .. str3
                                 else
@@ -2889,39 +2640,19 @@ tbl3.CreateMain = function(arg)
                                 end
                             else
                                 fn7(default)
-
                                 if flag5 then
-                                    local v9 = tostring
-                                    local str3 = default or ""
-                                    textBox3.PlaceholderText = str2 .. ": " .. v9(str3)
+                                    textBox3.PlaceholderText = str2 .. ": " .. tostring(default or "")
                                 else
-                                    local v9 = tostring
-                                    local str3 = default or ""
-                                    local text5 = str2 .. ": " .. v9(str3)
-                                    textBox3.Text = text5
+                                    textBox3.Text = str2 .. ": " .. tostring(default or "")
                                 end
                             end
 
                             textButton4.MouseButton1Click:Connect(function()
                                 fn11()
-                                local flag11
-
-                                if flag10 then
-                                    flag11 = false
-                                else
-                                    flag11 = true
-                                end
-
-                                flag10 = flag11
-                                local v9 = flag10
-                                local udim29 = v9 and UDim2.new(1, 0, 0, 170) or UDim2.new(1, 0, 0, 0)
-                                local v10 = flag10
-                                local udim210 = v10 and UDim2.new(1, 0, 0, 200) or UDim2.new(1, 0, 0, 25)
-                                local v11 = flag10
-                                local n11 = v11 and 90 or 0
-                                TweenService:Create(frame26, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Size = udim29}):Play()
-                                TweenService:Create(frame23, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Size = udim210}):Play()
-                                TweenService:Create(imageLabel9, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Rotation = n11}):Play()
+                                flag10 = not flag10
+                                TweenService:Create(frame26, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Size = flag10 and UDim2.new(1, 0, 0, 170) or UDim2.new(1, 0, 0, 0)}):Play()
+                                TweenService:Create(frame23, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Size = flag10 and UDim2.new(1, 0, 0, 200) or UDim2.new(1, 0, 0, 25)}):Play()
+                                TweenService:Create(imageLabel9, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Rotation = flag10 and 90 or 0}):Play()
                             end)
 
                             local functionCreate = {
@@ -2929,57 +2660,39 @@ tbl3.CreateMain = function(arg)
                                 ClearText = function(arg8, arg9)
                                     if flag9 and typeof(arg9) == "table" then
                                         local str3 = #arg9 > 0 and table.concat(arg9, " > ") or "None"
-
                                         if flag5 then
                                             textBox3.PlaceholderText = str2 .. ": " .. str3
                                         else
                                             textBox3.Text = str2 .. ": " .. str3
                                         end
-
                                         return
                                     end
 
-                                    if flag6 then
-                                        local v9 = tostring
-                                        local str3 = arg9 or ""
-                                        local text5 = str2 .. ": " .. v9(str3)
-                                        textBox3.Text = text5
-                                    elseif flag5 then
-                                        local v9 = tostring
-                                        local str3 = arg9 or ""
-                                        local placeholderText = str2 .. ": " .. v9(str3)
-                                        textBox3.PlaceholderText = placeholderText
+                                    if flag5 then
+                                        textBox3.PlaceholderText = str2 .. ": " .. tostring(arg9 or "")
                                     else
-                                        local v9 = tostring
-                                        local str3 = arg9 or ""
-                                        local text5 = str2 .. ": " .. v9(str3)
-                                        textBox3.Text = text5
+                                        textBox3.Text = str2 .. ": " .. tostring(arg9 or "")
                                     end
                                 end,
                                 SetValue = function(value)
                                     if flag9 and typeof(value) == "table" then
                                         tbl9 = table.clone(value)
                                         local str3 = #tbl9 > 0 and table.concat(tbl9, " > ") or "None"
-
                                         if flag5 then
                                             textBox3.PlaceholderText = str2 .. ": " .. str3
                                         else
                                             textBox3.Text = str2 .. ": " .. str3
                                         end
-
                                         fn11()
                                         return
                                     end
 
                                     if typeof(value) == "string" then
-                                        if table.find(tbl12, value) then
+                                        if table.find(tbl12, value) or tbl12[value] ~= nil then
                                             stringValue.Value = value
                                         else
-                                            if tbl12[value] == nil then
-                                                warn("[Dropdown:SetValue] Value not found:", value)
-                                                return
-                                            end
-                                            stringValue.Value = value
+                                            warn("[Dropdown:SetValue] Value not found:", value)
+                                            return
                                         end
 
                                         if flag5 then
@@ -2989,10 +2702,7 @@ tbl3.CreateMain = function(arg)
                                         end
 
                                         fn11()
-
-                                        if fn7 then
-                                            fn7(value)
-                                        end
+                                        fn7(value)
                                     end
                                 end,
                                 SetSubValue = function(arg8, arg9, arg10)
@@ -3000,45 +2710,32 @@ tbl3.CreateMain = function(arg)
                                         return
                                     end
                                     local v9 = tbl8[arg9]
-                                    if not v9 then
-                                        return
-                                    end
                                     local num = tonumber(arg10)
-                                    if not num then
+                                    if not v9 or not num then
                                         return
                                     end
-                                    local min = v9.Min
-                                    local n11 = min or 0
-                                    local max = v9.Max
-                                    local n12 = max or 100
+                                    local n11 = v9.Min or 0
+                                    local n12 = v9.Max or 100
                                     local default2 = math.clamp(num, n11, n12)
                                     tbl7[arg9] = default2
                                     tbl12[arg9].Default = default2
                                     v9.Bar.Size = UDim2.new((default2 - n11) / (n12 - n11), 0, 0, 6)
                                     v9.TextBox.Text = tostring(default2)
 
-                                    if fn7 then
-                                        fn7({
-                                            Type = "SliderDropdown",
-                                            KeyName = arg9,
-                                            Value = default2,
-                                            State = table.clone(tbl7),
-                                        })
-                                    end
+                                    fn7({
+                                        Type = "SliderDropdown",
+                                        KeyName = arg9,
+                                        Value = default2,
+                                        State = table.clone(tbl7),
+                                    })
                                 end,
                                 GetNewList = function(arg8, arg9)
                                     stringValue.Value = ""
                                     flag10 = false
-                                    local udim29 = UDim2.new(1, 0, 0, 0)
-                                    local v9 = flag10
-                                    local udim210 = v9 and UDim2.new(1, 0, 0, 200) or UDim2.new(1, 0, 0, 25)
-                                    local v10 = flag10
-                                    local n11 = v10 and 90 or 0
-                                    TweenService:Create(frame26, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Size = udim29}):Play()
-                                    TweenService:Create(frame23, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Size = udim210}):Play()
-                                    TweenService:Create(imageLabel9, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Rotation = n11}):Play()
-                                    tbl12 = {}
-                                    tbl12 = arg9
+                                    TweenService:Create(frame26, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Size = UDim2.new(1, 0, 0, 0)}):Play()
+                                    TweenService:Create(frame23, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Size = UDim2.new(1, 0, 0, 25)}):Play()
+                                    TweenService:Create(imageLabel9, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {Rotation = 0}):Play()
+                                    tbl12 = arg9 or {}
                                     fn11()
 
                                     if flag5 then
@@ -3052,24 +2749,19 @@ tbl3.CreateMain = function(arg)
                             arg6.FunctionCreate = functionCreate
                             arg6.Page_Name = text2
                             arg6.Section_Name = text4
-                            tbl3:RegisterOption(arg6, callback)
+                            tbl3:RegisterOption(arg6, fn7)
                             return functionCreate
                         end,
                         CreateBind = function(arg6, arg7)
-                            local str2 = tostring(arg6.Title)
-                            local text5 = str2 or ""
-                            local key = arg6.Key
+                            local text5 = tostring(arg6.Title or "")
                             local default = arg6.Default or arg6.Key
                             local str3 = tostring(default):match("UserInputType") and "UserInputType" or "KeyCode"
                             local fn7 = arg7 or function() end
-                            local str4 = tostring(key):gsub("Enum.UserInputType.", "")
-                            tostring(str4):gsub("Enum.KeyCode.", "")
                             local frame23 = Instance.new("Frame")
                             local uiCorner10 = Instance.new("UICorner")
                             local frame24 = Instance.new("Frame")
                             local uiCorner11 = Instance.new("UICorner")
                             local textLabel6 = Instance.new("TextLabel")
-                            Instance.new("TextButton")
                             local frame25 = Instance.new("Frame")
                             local uiCorner12 = Instance.new("UICorner")
                             local textButton4 = Instance.new("TextButton")
@@ -3121,53 +2813,52 @@ tbl3.CreateMain = function(arg)
                             textButton4.Text = tostring(default):gsub("Enum.KeyCode.", "")
                             textButton4.TextSize = 14
                             textButton4.TextColor3 = getgenv().UIColor["Text Color"]
-                            local tbl7 = {}
-                            tbl7[Enum.UserInputType.MouseButton1] = "Mouse1"
-                            tbl7[Enum.UserInputType.MouseButton2] = "Mouse2"
-                            tbl7[Enum.UserInputType.MouseButton3] = "Mouse3"
+                            local tbl7 = {
+                                [Enum.UserInputType.MouseButton1] = "Mouse1",
+                                [Enum.UserInputType.MouseButton2] = "Mouse2",
+                                [Enum.UserInputType.MouseButton3] = "Mouse3",
+                            }
 
                             textButton4.MouseButton1Click:Connect(function()
                                 local connection = nil
                                 textButton4.Text = "..."
 
-                                connection = game:GetService("UserInputService").InputBegan:Connect(function(input)
+                                connection = UserInputService.InputBegan:Connect(function(input)
                                     if tbl7[input.UserInputType] then
                                         textButton4.Text = tbl7[input.UserInputType]
 
-                                        spawn(function()
-                                            wait(0.1)
+                                        task.spawn(function()
+                                            task.wait(0.1)
                                             default = input.UserInputType
                                             str3 = "UserInputType"
                                         end)
                                     elseif input.KeyCode ~= Enum.KeyCode.Unknown then
                                         textButton4.Text = tostring(input.KeyCode):gsub("Enum.KeyCode.", "")
 
-                                        spawn(function()
-                                            wait(0.1)
+                                        task.spawn(function()
+                                            task.wait(0.1)
                                             default = input.KeyCode
                                             str3 = "KeyCode"
                                         end)
                                     end
 
-                                    connection:Disconnect()
+                                    if connection then
+                                        connection:Disconnect()
+                                    end
                                 end)
                             end)
 
-                            game:GetService("UserInputService").InputBegan:Connect(function(input)
+                            UserInputService.InputBegan:Connect(function(input)
                                 if default == input.UserInputType or default == input.KeyCode then
                                     fn7(default)
                                 end
                             end)
                         end,
                         CreateBox = function(arg6, arg7)
-                            local str2 = tostring(arg6.Title)
-                            local text5 = str2 or ""
-                            local str3 = tostring(arg6.Placeholder)
-                            local placeholderText = str3 or ""
-                            local default = arg6.Default
-                            local text6 = default or false
-                            local number = arg6.Number
-                            local flag5 = number or false
+                            local text5 = tostring(arg6.Title or "")
+                            local placeholderText = tostring(arg6.Placeholder or "")
+                            local text6 = arg6.Default or false
+                            local flag5 = arg6.Number or false
                             local fn7 = arg7 or function() end
                             local frame23 = Instance.new("Frame")
                             local uiCorner10 = Instance.new("UICorner")
@@ -3247,7 +2938,7 @@ tbl3.CreateMain = function(arg)
 
                             if flag5 then
                                 textBox3:GetPropertyChangedSignal("Text"):Connect(function()
-                                    if not tonumber(textBox3.Text) then
+                                    if textBox3.Text ~= "" and not tonumber(textBox3.Text) then
                                         textBox3.PlaceholderText = placeholderText
                                         textBox3.Text = ""
                                     end
@@ -3265,12 +2956,12 @@ tbl3.CreateMain = function(arg)
                             local tbl7 = {}
 
                             if text6 then
-                                textBox3.Text = text6
+                                textBox3.Text = tostring(text6)
                                 fn7(text6)
                             end
 
                             tbl7.SetValue = function(text7)
-                                textBox3.Text = text7
+                                textBox3.Text = tostring(text7)
                                 fn7(text7)
                             end
 
@@ -3286,18 +2977,12 @@ tbl3.CreateMain = function(arg)
                             return tbl7
                         end,
                         CreateSlider = function(arg6, arg7)
-                            local str2 = tostring(arg6.Title)
-                            local text5 = str2 or ""
-                            local num = tonumber(arg6.Min)
-                            local n11 = num or 0
-                            local num2 = tonumber(arg6.Max)
-                            local n12 = num2 or 100
-                            local precise = arg6.Precise
-                            local flag5 = precise or false
-                            local num3 = tonumber(arg6.Default)
-                            local n13 = num3 or 0
-                            local fn7 = arg7 or function() end
-                            local fn8 = fn7 or function() end
+                            local text5 = tostring(arg6.Title or "")
+                            local n11 = tonumber(arg6.Min) or 0
+                            local n12 = tonumber(arg6.Max) or 100
+                            local flag5 = arg6.Precise or false
+                            local n13 = tonumber(arg6.Default) or n11
+                            local fn8 = arg7 or function() end
                             local frame23 = Instance.new("Frame")
                             local uiCorner10 = Instance.new("UICorner")
                             local frame24 = Instance.new("Frame")
@@ -3398,20 +3083,13 @@ tbl3.CreateMain = function(arg)
                             end)
 
                             local function fn9(text6)
-                                textBox3.Text = text6
+                                textBox3.Text = tostring(text6)
                                 fn8(tonumber(text6))
                             end
 
-                            if n13 then
-                                if n13 <= n11 then
-                                    n13 = n11
-                                elseif n12 <= n13 then
-                                    n13 = n12
-                                end
-
-                                frame26.Size = UDim2.new(1 - (n12 - n13) / (n12 - n11), 0, 0, 6)
-                                fn9(n13)
-                            end
+                            n13 = math.clamp(n13, n11, n12)
+                            frame26.Size = UDim2.new(1 - (n12 - n13) / (n12 - n11), 0, 0, 6)
+                            fn9(n13)
 
                             local flag6 = false
                             local v9 = nil
@@ -3449,7 +3127,8 @@ tbl3.CreateMain = function(arg)
                                 end
 
                                 if flag6 and v9 then
-                                    local n15 = flag5 and tonumber(string.format("%.1f", (tonumber(n12) - tonumber(n11)) / 400 * frame26.AbsoluteSize.X + tonumber(n11))) or math.floor((tonumber(n12) - tonumber(n11)) / 400 * frame26.AbsoluteSize.X + tonumber(n11))
+                                    local rawVal = (tonumber(n12) - tonumber(n11)) / 400 * frame26.AbsoluteSize.X + tonumber(n11)
+                                    local n15 = flag5 and tonumber(string.format("%.1f", rawVal)) or math.floor(rawVal)
 
                                     pcall(function()
                                         fn9(n15)
@@ -3460,16 +3139,14 @@ tbl3.CreateMain = function(arg)
                             end)
 
                             local function fn10(arg8)
-                                if tonumber(arg8) <= n11 then
-                                    frame26.Size = UDim2.new(0, 0, 0, 6)
-                                    fn9(n11)
-                                elseif n12 <= tonumber(arg8) then
-                                    frame26.Size = UDim2.new(0, n12 / n12 * 400, 0, 6)
-                                    fn9(n12)
-                                else
-                                    frame26.Size = UDim2.new(1 - (n12 - arg8) / (n12 - n11), 0, 0, 6)
-                                    fn9(arg8)
+                                local numArg = tonumber(arg8)
+                                if not numArg then
+                                    return
                                 end
+
+                                local clamped = math.clamp(numArg, n11, n12)
+                                frame26.Size = UDim2.new(1 - (n12 - clamped) / (n12 - n11), 0, 0, 6)
+                                fn9(clamped)
                             end
 
                             textBox3.FocusLost:Connect(function()
@@ -3513,3 +3190,6 @@ tbl3.CreateNoti({
 }, true)
 
 return tbl3
+
+
+--1
