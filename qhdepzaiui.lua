@@ -1,16 +1,12 @@
---1
-
 local function __store_list(t, start, ...)
     for i = 1, select("#", ...) do
         t[start + i - 1] = (select(i, ...))
     end
 end
 
-if getgenv().Nousigi and game.CoreGui:FindFirstChild("Nousigi Hub GUI") then
-    for i, child in ipairs(game.CoreGui:GetChildren()) do
-        if string.find(child.Name, "Nousigi Hub") then
-            child:Destroy()
-        end
+for i, child in ipairs(game.CoreGui:GetChildren()) do
+    if string.find(child.Name, "Nousigi Hub") then
+        child:Destroy()
     end
 end
 
@@ -271,12 +267,17 @@ textButton.Size = UDim2.new(0, 50, 0, 50)
 textButton.Position = UDim2.new(0, 15, 1, -15)
 
 local frame = Instance.new("Frame", textButton)
-frame.AnchorPoint = Vector2.new(0.5, 0.5)
-frame.Size = UDim2.new(1, 0, 1, 0)
-frame.Position = UDim2.new(0.5, 0, 0.5, 0)
+frame.AnchorPoint = Vector2.new(0, 1)
+frame.Size = UDim2.new(0, 50, 0, 50)
+frame.Position = UDim2.new(0, 0, 1, 0)
 frame.Name = "dut dit"
 frame.BackgroundColor3 = Color3.fromRGB(18, 19, 24)
-frame.ClipsDescendants = true
+frame.ZIndex = 1
+
+local hideBtnStroke = Instance.new("UIStroke", frame)
+hideBtnStroke.Color = getgenv().UIColor["Border Color"]
+hideBtnStroke.Thickness = 1.2
+hideBtnStroke.Transparency = 0.25
 
 local uiToggled = getgenv().UIToggled
 frame.BackgroundTransparency = uiToggled and 0 or 0.25
@@ -285,19 +286,14 @@ local uiCorner = Instance.new("UICorner")
 uiCorner.Parent = frame
 uiCorner.CornerRadius = UDim.new(1, 0)
 
-local hideBtnStroke = Instance.new("UIStroke", frame)
-hideBtnStroke.Color = getgenv().UIColor["Border Color"]
-hideBtnStroke.Thickness = 1.2
-hideBtnStroke.Transparency = uiToggled and 0.1 or 0.35
-
-local imageLabel = Instance.new("ImageLabel", frame)
+local imageLabel = Instance.new("ImageLabel", textButton)
 imageLabel.Image = getgenv().UIColor["Logo Image"]
 imageLabel.BackgroundTransparency = 1
-imageLabel.ScaleType = Enum.ScaleType.Crop
-imageLabel.Size = UDim2.new(1, 0, 1, 0)
+imageLabel.Size = UDim2.new(0, 48, 0, 48)
 imageLabel.AnchorPoint = Vector2.new(0.5, 0.5)
 imageLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
-imageLabel.ImageTransparency = uiToggled and 0 or 0.2
+imageLabel.ZIndex = 2
+imageLabel.ImageTransparency = uiToggled and 0 or 0.15
 
 local imageCorner = Instance.new("UICorner")
 imageCorner.Parent = imageLabel
@@ -306,7 +302,7 @@ imageCorner.CornerRadius = UDim.new(1, 0)
 local function syncToggleBtn()
     local uiOn = getgenv().UIToggled and true or false
     local bgTrans = uiOn and 0 or 0.25
-    local imgTrans = uiOn and 0 or 0.2
+    local imgTrans = uiOn and 0 or 0.15
     local strokeTrans = uiOn and 0.1 or 0.35
 
     TweenService:Create(imageLabel, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
@@ -481,7 +477,6 @@ local function fn3(arg)
     imageLabel2.Parent = frame5
     imageLabel2.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
     imageLabel2.BackgroundTransparency = 1
-    imageLabel2.ScaleType = Enum.ScaleType.Crop
     imageLabel2.Position = UDim2.new(0, 5, 0, 0)
     imageLabel2.Size = UDim2.new(0, 24, 0, 24)
     imageLabel2.Image = getgenv().UIColor["Logo Image"]
@@ -724,7 +719,6 @@ tbl3.CreateMain = function(arg)
     imageLabel3.Parent = frame4
     imageLabel3.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     imageLabel3.BackgroundTransparency = 1
-    imageLabel3.ScaleType = Enum.ScaleType.Crop
     imageLabel3.Position = UDim2.new(0, 6, 0, 2)
     imageLabel3.Size = UDim2.new(0, 21, 0, 21)
     imageLabel3.Image = getgenv().UIColor["Logo Image"]
