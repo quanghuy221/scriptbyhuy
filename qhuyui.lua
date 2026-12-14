@@ -7,7 +7,7 @@ local InsertService: InsertService = game:GetService("InsertService")
 local HttpService: HttpService = game:GetService("HttpService")
 
 local QHuyHubSettings = {
-    Logo = "rbxassetid://93076575693709",
+    Logo = "rbxassetid://123322394491422",
     Glow = "rbxassetid://127417757716538",
     Topo = "rbxassetid://131358528667987",
     DevicePath = "QHuyHub/Device.json",
