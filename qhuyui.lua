@@ -58,7 +58,7 @@ local QHuyHubSettings = {
     IntroWipe = 2.8,
     IntroHold = 0.9,
     IntroReveal = 2,
-    Dim = { Home = 1, Page = 0.72, Tab = 0.36, About = 0.86, Settings = 0.42, Search = 0.42 },
+    Dim = { Home = 1, Page = 0.72, Tab = 0.36, About = 0.86, Settings = 0.40, Search = 0.40 },
     Scale = 0.8,
     GhostY = 186,
     BadgeTilt = 29,
@@ -94,84 +94,53 @@ local QHuyHubSettings = {
         { Prefix = "Text", Color = Color3.fromRGB(255, 255, 255), Transparency = 0 },
     },
     Presets = {
-        ["Crimson Carbon"] = {
-            Accent = Color3.fromRGB(235, 40, 40),
-            AccentDeep = Color3.fromRGB(95, 9, 11),
-            Surface = Color3.fromRGB(17, 17, 20),
-            Black = Color3.fromRGB(6, 6, 7),
-        },
-        ["Cyber Cyan"] = {
-            Accent = Color3.fromRGB(0, 210, 255),
-            AccentDeep = Color3.fromRGB(8, 65, 95),
-            Surface = Color3.fromRGB(13, 18, 24),
-            Black = Color3.fromRGB(5, 7, 10),
-        },
-        ["Neon Violet"] = {
-            Accent = Color3.fromRGB(168, 75, 255),
-            AccentDeep = Color3.fromRGB(66, 18, 112),
-            Surface = Color3.fromRGB(18, 15, 24),
-            Black = Color3.fromRGB(7, 5, 10),
-        },
-        ["Emerald Viper"] = {
-            Accent = Color3.fromRGB(26, 224, 130),
-            AccentDeep = Color3.fromRGB(10, 82, 48),
-            Surface = Color3.fromRGB(14, 20, 18),
-            Black = Color3.fromRGB(5, 8, 7),
-        },
-        ["Solar Gold"] = {
-            Accent = Color3.fromRGB(255, 184, 36),
-            AccentDeep = Color3.fromRGB(105, 65, 8),
-            Surface = Color3.fromRGB(21, 18, 14),
-            Black = Color3.fromRGB(8, 7, 5),
-        },
-        ["Arctic Frost"] = {
-            Accent = Color3.fromRGB(220, 232, 255),
-            AccentDeep = Color3.fromRGB(58, 74, 105),
-            Surface = Color3.fromRGB(18, 21, 28),
-            Black = Color3.fromRGB(8, 10, 14),
-        },
+        { Name = "Crimson Carbon", Accent = Color3.fromRGB(235, 40, 40), AccentDeep = Color3.fromRGB(95, 9, 11), Surface = Color3.fromRGB(17, 17, 20), Black = Color3.fromRGB(6, 6, 7) },
+        { Name = "Cyber Cyan", Accent = Color3.fromRGB(0, 212, 255), AccentDeep = Color3.fromRGB(8, 68, 98), Surface = Color3.fromRGB(12, 18, 25), Black = Color3.fromRGB(5, 7, 11) },
+        { Name = "Phantom Violet", Accent = Color3.fromRGB(168, 78, 255), AccentDeep = Color3.fromRGB(62, 18, 110), Surface = Color3.fromRGB(17, 14, 24), Black = Color3.fromRGB(7, 5, 10) },
+        { Name = "Emerald Toxic", Accent = Color3.fromRGB(24, 224, 132), AccentDeep = Color3.fromRGB(10, 82, 48), Surface = Color3.fromRGB(13, 20, 17), Black = Color3.fromRGB(5, 8, 7) },
+        { Name = "Rose Quartz", Accent = Color3.fromRGB(255, 72, 148), AccentDeep = Color3.fromRGB(102, 18, 56), Surface = Color3.fromRGB(21, 15, 20), Black = Color3.fromRGB(8, 5, 8) },
+        { Name = "Solar Gold", Accent = Color3.fromRGB(255, 186, 38), AccentDeep = Color3.fromRGB(106, 66, 10), Surface = Color3.fromRGB(21, 18, 13), Black = Color3.fromRGB(8, 7, 5) },
+        { Name = "Arctic Ice", Accent = Color3.fromRGB(190, 218, 255), AccentDeep = Color3.fromRGB(48, 72, 110), Surface = Color3.fromRGB(16, 20, 28), Black = Color3.fromRGB(7, 9, 14) },
     },
 }
 
 local BuiltInDictionary = {
-    ["HOME"] = "TRANG CHỦ",
-    ["ALL TABS"] = "TẤT CẢ TAB",
-    ["UI SETTINGS"] = "CÀI ĐẶT UI",
-    ["ABOUT"] = "THÔNG TIN",
-    ["MENU"] = "ĐIỀU HƯỚNG",
-    ["MODULES"] = "CHỨC NĂNG",
-    ["ONLINE"] = "TRỰC TUYẾN",
-    ["Search any feature..."] = "Tìm kiếm tính năng...",
+    ["Home"] = "Trang chủ",
+    ["Tabs"] = "Chức năng",
+    ["Studio"] = "Giao diện",
+    ["About"] = "Thông tin",
+    ["Search features..."] = "Tìm tính năng...",
     ["Explore Modules"] = "Mở Chức Năng",
-    ["Customize UI"] = "Chỉnh Giao Diện",
+    ["Theme Studio"] = "Chỉnh Giao Diện",
     ["QUICK ACCESS"] = "TRUY CẬP NHANH",
-    ["THEME & COLORS"] = "MÀU SẮC & CHỦ ĐỀ",
-    ["GLASS & TRANSPARENCY"] = "TRONG SUỐT & HIỆU ỨNG",
-    ["3D CAR & PERFORMANCE"] = "XE 3D & HIỆU NĂNG",
-    ["INTERFACE & CONFIG"] = "GIAO DIỆN & LƯU TRỮ",
-    ["Color Preset"] = "Bảng màu nhanh",
+    ["ALL MODULES"] = "TẤT CẢ CHỨC NĂNG",
+    ["THEME STUDIO"] = "XƯỞNG GIAO DIỆN",
+    ["Save Theme"] = "Lưu Giao Diện",
+    ["Reset"] = "Mặc Định",
+    ["COLORS & PALETTE"] = "MÀU SẮC & BẢNG MÀU",
+    ["GLASS & EFFECTS"] = "TRONG SUỐT & HIỆU ỨNG",
+    ["3D CAR & STAGE"] = "XE 3D & SÂN KHẤU",
+    ["SYSTEM & CONFIG"] = "HỆ THỐNG & CẤU HÌNH",
     ["Accent Color"] = "Màu chủ đạo",
-    ["Secondary Gradient"] = "Màu phụ / Gradient",
-    ["Surface Color"] = "Màu nền Panel",
-    ["Main Background"] = "Màu nền chính",
+    ["Secondary Glow"] = "Màu phụ / Gradient",
+    ["Panel Surface"] = "Màu nền thẻ",
+    ["Main Backdrop"] = "Màu nền chính",
     ["Main Transparency"] = "Độ trong suốt nền chính",
-    ["Glass Transparency"] = "Độ trong suốt Card",
-    ["3D Stage Dim"] = "Độ tối nền xe 3D",
-    ["Border Glow Opacity"] = "Độ sáng viền",
-    ["Glow & Topo Intensity"] = "Ánh sáng & Họa tiết",
-    ["Corner Roundness"] = "Độ bo góc UI",
+    ["Glass Opacity"] = "Độ trong suốt Panel/Card",
+    ["Stage Darkness"] = "Độ tối phủ xe 3D",
+    ["Border Glow"] = "Độ sáng viền kính",
+    ["Ambient Glow & Topo"] = "Ánh sáng & Họa tiết",
+    ["Corner Radius"] = "Độ bo góc UI",
     ["Lite Mode (Hide 3D Car)"] = "Chế độ nhẹ (Ẩn xe 3D)",
     ["Car Body Paint"] = "Màu sơn xe 3D",
     ["Sync Car Lights"] = "Đồng bộ đèn xe theo màu",
-    ["Show Ghost Watermark"] = "Hiện chữ nền mờ",
+    ["Ghost Watermark"] = "Hiện chữ nền mờ",
     ["UI Scale"] = "Kích thước UI",
     ["Language"] = "Ngôn ngữ",
     ["Toggle UI Key"] = "Phím ẩn/hiện UI",
-    ["Save UI Theme"] = "Lưu cài đặt UI",
-    ["Reset Default UI"] = "Khôi phục UI mặc định",
-    ["Settings saved!"] = "Đã lưu cài đặt UI!",
-    ["Theme reset to default!"] = "Đã khôi phục giao diện mặc định!",
-    ["Copied to clipboard!"] = "Đã sao chép vào bộ nhớ tạm!",
+    ["Theme saved!"] = "Đã lưu giao diện!",
+    ["Reset to default theme!"] = "Đã khôi phục mặc định!",
+    ["Copied to clipboard!"] = "Đã sao chép!",
     ["None"] = "Không",
 }
 
@@ -191,8 +160,9 @@ local DeviceUtility = {}
 local LanguageUtility = { Dropdowns = setmetatable({}, { __mode = "k" }) }
 local ConfigUtility = {}
 local SearchUtility = {}
-local SettingsPageUtility = {}
+local StudioUtility = {}
 
+--// Instance Utility
 InstanceUtility.Junk = function()
     local Chars = {}
     for index = 1, math.random(8, 14) do
@@ -257,7 +227,7 @@ InstanceUtility.GetHost = function(NoGethui: boolean?)
     return Players.LocalPlayer:WaitForChild("PlayerGui")
 end
 
---// Theme Utility (Real-time Color, Transparency, Glass & Scale Engine)
+--// Theme Utility
 ThemeUtility.Default = function()
     return {
         Preset = "Crimson Carbon",
@@ -267,16 +237,21 @@ ThemeUtility.Default = function()
         Black = QHuyHubSettings.Black,
         MainTransparency = 0.08,
         GlassTransparency = 0.16,
-        StageDim = -1, -- -1 = auto per page; 0..1 = user custom override
-        StrokeOpacity = 0.72,
-        GlowIntensity = 0.65,
-        CornerRadius = 30,
+        StageDim = -1,
+        StrokeOpacity = 0.78,
+        GlowIntensity = 0.72,
+        CornerRadius = 32,
         Scale = QHuyHubSettings.Scale,
         CarPaint = Color3.new(1, 1, 1),
         SyncCarLights = false,
         ShowGhost = true,
         ToggleKey = QHuyHubSettings.ToggleKey,
     }
+end
+
+ThemeUtility.Brighten = function(C: Color3, Amount: number)
+    local h, s, v = C:ToHSV()
+    return Color3.fromHSV(h, math.clamp(s * 0.85, 0, 1), math.clamp(v + Amount, 0, 1))
 end
 
 ThemeUtility.Init = function(Window: { [string]: any })
@@ -297,7 +272,7 @@ ThemeUtility.Init = function(Window: { [string]: any })
             if type(data.StageDim) == "number" then Window.Theme.StageDim = math.clamp(data.StageDim, -1, 1) end
             if type(data.StrokeOpacity) == "number" then Window.Theme.StrokeOpacity = math.clamp(data.StrokeOpacity, 0, 1) end
             if type(data.GlowIntensity) == "number" then Window.Theme.GlowIntensity = math.clamp(data.GlowIntensity, 0, 1) end
-            if type(data.CornerRadius) == "number" then Window.Theme.CornerRadius = math.clamp(data.CornerRadius, 10, 44) end
+            if type(data.CornerRadius) == "number" then Window.Theme.CornerRadius = math.clamp(data.CornerRadius, 12, 46) end
             if type(data.Scale) == "number" then Window.Theme.Scale = math.clamp(data.Scale, 0.55, 1.15) end
             if data.CarPaint then Window.Theme.CarPaint = Color3.fromHex(data.CarPaint) end
             if type(data.SyncCarLights) == "boolean" then Window.Theme.SyncCarLights = data.SyncCarLights end
@@ -321,7 +296,7 @@ ThemeUtility.GetDim = function(Window: { [string]: any }, PageName: string)
     if T.StageDim >= 0 then
         local base = 1 - T.StageDim
         if PageName == "Home" then
-            return math.clamp(base + 0.14, 0.05, 1)
+            return math.clamp(base + 0.16, 0.05, 1)
         end
         return math.clamp(base, 0.05, 1)
     end
@@ -388,7 +363,8 @@ ThemeUtility.Save = function(Window: { [string]: any })
     return true
 end
 
-CardUtility.Create = function(Window: { [string]: any }, Parent: Instance, Size: UDim2, Position: UDim2)
+--// Spatial Glass Card Utility
+CardUtility.Create = function(Window: { [string]: any }, Parent: Instance, Size: UDim2, Position: UDim2, Radius: number?)
     local Card = InstanceUtility.Create("TextButton", {
         Size = Size,
         Position = Position,
@@ -398,13 +374,13 @@ CardUtility.Create = function(Window: { [string]: any }, Parent: Instance, Size:
         Text = "",
     }, Parent)
 
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 18) }, Card)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, Radius or 20) }, Card)
 
     local Gradient = InstanceUtility.Create("UIGradient", {
-        Rotation = 25,
+        Rotation = 135,
         Color = ColorSequence.new({
             ColorSequenceKeypoint.new(0, Window.Theme.AccentDeep),
-            ColorSequenceKeypoint.new(0.65, Window.Theme.Surface),
+            ColorSequenceKeypoint.new(0.45, Window.Theme.Surface),
             ColorSequenceKeypoint.new(1, Window.Theme.Surface),
         }),
     }, Card)
@@ -416,12 +392,16 @@ CardUtility.Create = function(Window: { [string]: any }, Parent: Instance, Size:
     }, Card)
 
     local StrokeGrad = InstanceUtility.Create("UIGradient", {
-        Color = ColorSequence.new(Window.Theme.Accent),
-        Rotation = 20,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, ThemeUtility.Brighten(Window.Theme.Accent, 0.15)),
+            ColorSequenceKeypoint.new(0.5, Window.Theme.Accent),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
+        }),
+        Rotation = 25,
         Transparency = NumberSequence.new({
             NumberSequenceKeypoint.new(0, 0.15),
-            NumberSequenceKeypoint.new(0.75, 0.88),
-            NumberSequenceKeypoint.new(1, 0.95),
+            NumberSequenceKeypoint.new(0.65, 0.85),
+            NumberSequenceKeypoint.new(1, 0.92),
         }),
     }, Stroke)
 
@@ -429,10 +409,14 @@ CardUtility.Create = function(Window: { [string]: any }, Parent: Instance, Size:
         Obj.BackgroundTransparency = math.clamp(T.GlassTransparency, 0.04, 0.95)
         Gradient.Color = ColorSequence.new({
             ColorSequenceKeypoint.new(0, T.AccentDeep),
-            ColorSequenceKeypoint.new(0.65, T.Surface),
+            ColorSequenceKeypoint.new(0.45, T.Surface),
             ColorSequenceKeypoint.new(1, T.Surface),
         })
-        StrokeGrad.Color = ColorSequence.new(T.Accent)
+        StrokeGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, ThemeUtility.Brighten(T.Accent, 0.15)),
+            ColorSequenceKeypoint.new(0.5, T.Accent),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
+        })
         Stroke.Transparency = 1 - T.StrokeOpacity
     end)
 
@@ -449,7 +433,7 @@ end
 
 CardUtility.Tile = function(Window: { [string]: any }, Card: Instance, Icon: string, Position: UDim2, TileSize: number?)
     local S = TileSize or 44
-    local IconSize = math.floor(S * 0.52)
+    local IconSize = math.floor(S * 0.5)
     local Offset = math.floor((S - IconSize) / 2)
 
     local Tile = InstanceUtility.Create("Frame", {
@@ -459,20 +443,20 @@ CardUtility.Tile = function(Window: { [string]: any }, Card: Instance, Icon: str
         BackgroundTransparency = 0.82,
     }, Card)
 
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 14) }, Tile)
-    local Stroke = InstanceUtility.Create("UIStroke", { Color = Window.Theme.Accent, Transparency = 0.45 }, Tile)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, math.floor(S * 0.32)) }, Tile)
+    local Stroke = InstanceUtility.Create("UIStroke", { Color = Window.Theme.Accent, Transparency = 0.4 }, Tile)
     local Img = InstanceUtility.Icon(Tile, Icon, IconSize, UDim2.fromOffset(Offset, Offset), QHuyHubSettings.White)
 
     ThemeUtility.Bind(Window, Tile, function(Obj, T)
         Obj.BackgroundColor3 = T.Accent
         Stroke.Color = T.Accent
-        Stroke.Transparency = math.clamp(1 - T.StrokeOpacity * 0.8, 0.15, 0.95)
+        Stroke.Transparency = math.clamp(1 - T.StrokeOpacity * 0.85, 0.15, 0.95)
     end)
 
     return Tile, Img
 end
 
---// 3D Car Utility (PRESERVED EXACTLY + Optional Paint/Light Sync)
+--// 3D Car Utility (PRESERVED 100%)
 CarUtility.GetLook = function(Part: BasePart)
     for _, Look in ipairs(QHuyHubSettings.Looks) do
         if string.sub(Part.Name, 1, #Look.Prefix) == Look.Prefix then return Look end
@@ -481,7 +465,6 @@ end
 
 CarUtility.Paint = function(Part: BasePart)
     local Look = CarUtility.GetLook(Part)
-
     Part.Color = Look and Look.Color or Color3.new(1, 1, 1)
     Part.Material = Look and Enum.Material.Neon or Enum.Material.SmoothPlastic
     Part.Transparency = Look and Look.Transparency or 0
@@ -517,7 +500,6 @@ CarUtility.AddBadge = function(Model: Model, Info: { [string]: any })
         Anchored = true,
         CastShadow = false,
     }, Model)
-
     InstanceUtility.Create("Decal", { Face = Enum.NormalId.Top, Texture = QHuyHubSettings.Logo }, Plate)
 end
 
@@ -534,7 +516,6 @@ CarUtility.Build = function(Model: Model, Info: { [string]: any })
     Part.Parent = Model
 
     if string.sub(Info.Name, 1, 4) ~= "Logo" then return end
-
     CarUtility.AddBadge(Model, Info)
 end
 
@@ -573,7 +554,7 @@ CarUtility.Load = function(Window: { [string]: any })
     CarUtility.ApplyCustomLook(Window)
 end
 
---// Camera Utility (PRESERVED EXACTLY)
+--// Camera Utility (PRESERVED 100%)
 CameraUtility.Copy = function(Pose: { [string]: number })
     local out = {}
     for Name, Value in pairs(Pose) do
@@ -679,6 +660,8 @@ PageUtility.Show = function(Window: { [string]: any }, Name: string)
         Window.LastNonSearch = Name
     end
 
+    local Section = Window.TabByPage[Name] and "Page" or Name
+
     for _, Tab in ipairs(Window.Tabs) do
         Tab.Page.Visible = Tab.Page == New or Tab.PageName == Window.Current
     end
@@ -704,111 +687,109 @@ PageUtility.Show = function(Window: { [string]: any }, Name: string)
     end)
 
     InstanceUtility.Tween(Window.Dim, 0.45, { BackgroundTransparency = ThemeUtility.GetDim(Window, Name) })
-    local ghostAlpha = (Name == "Home" and Window.Theme.ShowGhost) and 0.78 or 1
+    local ghostAlpha = (Name == "Home" and Window.Theme.ShowGhost) and 0.76 or 1
     InstanceUtility.Tween(Window.Ghost, 0.45, { TextTransparency = ghostAlpha })
-    local glowAlpha = Name == "Home" and (1 - Window.Theme.GlowIntensity * 0.75) or (1 - Window.Theme.GlowIntensity * 0.42)
-    InstanceUtility.Tween(Window.GlowImage, 0.45, { ImageTransparency = math.clamp(glowAlpha, 0.1, 1) })
+    local glowAlpha = Name == "Home" and (1 - Window.Theme.GlowIntensity * 0.78) or (1 - Window.Theme.GlowIntensity * 0.45)
+    InstanceUtility.Tween(Window.GlowImage, 0.45, { ImageTransparency = math.clamp(glowAlpha, 0.08, 1) })
 
-    -- Update Header Breadcrumb
-    local TabObj = Window.TabByPage[Name]
-    if Window.HeaderCrumb and Window.HeaderTitle then
-        if TabObj then
-            Window.HeaderCrumb.Text = "MODULE  /  " .. TabObj.Name
-            Window.HeaderTitle.Text = TabObj.Name
-        elseif Name == "Home" then
-            Window.HeaderCrumb.Text = "COCKPIT  /  OVERVIEW"
-            Window.HeaderTitle.Text = "HOME"
-        elseif Name == "Page" then
-            Window.HeaderCrumb.Text = "DIRECTORY  /  EXPLORE"
-            Window.HeaderTitle.Text = "ALL TABS"
-        elseif Name == "Settings" then
-            Window.HeaderCrumb.Text = "SYSTEM  /  CUSTOMIZER"
-            Window.HeaderTitle.Text = "UI SETTINGS"
-        elseif Name == "About" then
-            Window.HeaderCrumb.Text = "SYSTEM  /  LICENSE"
-            Window.HeaderTitle.Text = "ABOUT"
-        elseif Name == "Search" then
-            Window.HeaderCrumb.Text = "SEARCH  /  RESULTS"
-            Window.HeaderTitle.Text = "SEARCH"
-        end
+    for Key, Info in pairs(Window.NavButtons) do
+        local active = Key == Section
+        InstanceUtility.Tween(Info.Label, 0.3, { TextColor3 = active and Color3.new(1, 1, 1) or QHuyHubSettings.Muted })
+        InstanceUtility.Tween(Info.Icon, 0.3, { ImageColor3 = active and Color3.new(1, 1, 1) or QHuyHubSettings.Muted })
     end
 
-    -- Update Sidebar Active Indicators
-    WindowUtility.RefreshSidebar(Window, Name)
+    if Window.NavButtons[Section] then
+        WindowUtility.MovePill(Window, Section)
+    end
 end
 
+--// HOME PAGE — Spatial Supercar Cockpit
 PageUtility.BuildHome = function(Window: { [string]: any })
     local Page = PageUtility.Create(Window, "Home")
     local Fonts = QHuyHubSettings.Fonts
 
-    -- Hero Badge
-    local Badge = InstanceUtility.Create("Frame", {
-        Position = UDim2.fromOffset(14, 18),
+    -- Left Hero Stack
+    local Pill = InstanceUtility.Create("Frame", {
+        Position = UDim2.fromOffset(18, 20),
         Size = UDim2.fromOffset(0, 28),
         AutomaticSize = Enum.AutomaticSize.X,
         BackgroundColor3 = Window.Theme.Accent,
-        BackgroundTransparency = 0.85,
+        BackgroundTransparency = 0.84,
     }, Page)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Badge)
-    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }, Badge)
-    local BadgeStroke = InstanceUtility.Create("UIStroke", { Color = Window.Theme.Accent, Transparency = 0.45 }, Badge)
-    local BadgeText = InstanceUtility.Create("TextLabel", {
-        BackgroundTransparency = 1,
-        AutomaticSize = Enum.AutomaticSize.X,
-        Size = UDim2.fromScale(0, 1),
-        FontFace = Fonts.Bold,
-        Text = "NEXT-GEN ENGINE  •  2026",
-        TextSize = 11,
-        TextColor3 = QHuyHubSettings.White,
-    }, Badge)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Pill)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 14) }, Pill)
+    local PillStroke = InstanceUtility.Create("UIStroke", { Color = Window.Theme.Accent, Transparency = 0.4 }, Pill)
 
-    ThemeUtility.Bind(Window, Badge, function(Obj, T)
+    local PillDot = InstanceUtility.Create("Frame", {
+        Size = UDim2.fromOffset(7, 7),
+        Position = UDim2.fromOffset(0, 10.5),
+        BackgroundColor3 = Window.Theme.Accent,
+    }, Pill)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, PillDot)
+    InstanceUtility.Text(Pill, "    SPATIAL EDITION  •  2026", 11, Fonts.Bold, QHuyHubSettings.White, UDim2.fromOffset(6, 7))
+
+    ThemeUtility.Bind(Window, Pill, function(Obj, T)
         Obj.BackgroundColor3 = T.Accent
-        BadgeStroke.Color = T.Accent
+        PillStroke.Color = T.Accent
+        PillDot.BackgroundColor3 = T.Accent
     end)
 
-    -- Brand Display
-    local Row = InstanceUtility.Create("Frame", {
+    -- Giant Brand Display
+    local TitleRow = InstanceUtility.Create("Frame", {
         BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(12, 50),
+        Position = UDim2.fromOffset(14, 56),
         AutomaticSize = Enum.AutomaticSize.XY,
     }, Page)
-    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder }, Row)
-    InstanceUtility.Text(Row, "QHUY", 58, Fonts.Heavy, QHuyHubSettings.White, UDim2.new()).LayoutOrder = 1
-    local HubTxt = InstanceUtility.Text(Row, "HUB", 58, Fonts.Heavy, Window.Theme.Accent, UDim2.new())
-    HubTxt.LayoutOrder = 2
+    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder }, TitleRow)
 
-    ThemeUtility.Bind(Window, HubTxt, function(Obj, T)
-        Obj.TextColor3 = T.Accent
+    local MainWord = InstanceUtility.Text(TitleRow, "QHUY", 64, Fonts.Heavy, QHuyHubSettings.White, UDim2.new())
+    MainWord.LayoutOrder = 1
+    local AccentWord = InstanceUtility.Text(TitleRow, "HUB", 64, Fonts.Heavy, Window.Theme.Accent, UDim2.new())
+    AccentWord.LayoutOrder = 2
+
+    local AccentWordGrad = InstanceUtility.Create("UIGradient", {
+        Rotation = 90,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, ThemeUtility.Brighten(Window.Theme.Accent, 0.25)),
+            ColorSequenceKeypoint.new(1, Window.Theme.Accent),
+        }),
+    }, AccentWord)
+
+    ThemeUtility.Bind(Window, AccentWord, function(Obj, T)
+        Obj.TextColor3 = Color3.new(1, 1, 1)
+        AccentWordGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, ThemeUtility.Brighten(T.Accent, 0.25)),
+            ColorSequenceKeypoint.new(1, T.Accent),
+        })
     end)
 
-    local Bar = InstanceUtility.Create("Frame", {
-        Size = UDim2.fromOffset(48, 3),
-        Position = UDim2.fromOffset(16, 124),
+    local Line = InstanceUtility.Create("Frame", {
+        Size = UDim2.fromOffset(56, 3),
+        Position = UDim2.fromOffset(18, 134),
         BackgroundColor3 = Window.Theme.Accent,
         BorderSizePixel = 0,
     }, Page)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Bar)
-    ThemeUtility.Bind(Window, Bar, function(Obj, T)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Line)
+    ThemeUtility.Bind(Window, Line, function(Obj, T)
         Obj.BackgroundColor3 = T.Accent
     end)
 
-    local SubDesc = InstanceUtility.Text(Page, "Ultra-sleek precision hub with dynamic 3D stage & full live theme studio.", 14, Fonts.Medium, Color3.fromRGB(200, 200, 208), UDim2.fromOffset(76, 116))
-    SubDesc.AutomaticSize = Enum.AutomaticSize.None
-    SubDesc.Size = UDim2.fromOffset(420, 24)
+    local Tagline = InstanceUtility.Text(Page, "Precision automation wrapped in spatial glass & 3D telemetry.", 14, Fonts.Medium, Color3.fromRGB(206, 206, 214), UDim2.fromOffset(88, 125))
+    Tagline.AutomaticSize = Enum.AutomaticSize.None
+    Tagline.Size = UDim2.fromOffset(370, 24)
 
-    -- Action CTA Buttons
+    -- CTA Buttons
     local CtaRow = InstanceUtility.Create("Frame", {
         BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(14, 156),
+        Position = UDim2.fromOffset(16, 162),
         AutomaticSize = Enum.AutomaticSize.XY,
     }, Page)
     InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, CtaRow)
 
     local ExploreBtn = InstanceUtility.Create("TextButton", {
-        Size = UDim2.fromOffset(0, 40),
+        Size = UDim2.fromOffset(0, 42),
         AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundColor3 = Window.Theme.Accent,
+        BackgroundColor3 = Color3.new(1, 1, 1),
         AutoButtonColor = false,
         FontFace = Fonts.Bold,
         Text = "Explore Modules",
@@ -818,85 +799,160 @@ PageUtility.BuildHome = function(Window: { [string]: any })
     }, CtaRow)
     InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, ExploreBtn)
     InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 22), PaddingRight = UDim.new(0, 22) }, ExploreBtn)
-    ThemeUtility.Bind(Window, ExploreBtn, function(Obj, T)
-        Obj.BackgroundColor3 = T.Accent
+    local ExploreGrad = InstanceUtility.Create("UIGradient", {
+        Rotation = 25,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, ThemeUtility.Brighten(Window.Theme.Accent, 0.14)),
+            ColorSequenceKeypoint.new(1, Window.Theme.AccentDeep),
+        }),
+    }, ExploreBtn)
+    ThemeUtility.Bind(Window, ExploreBtn, function(_, T)
+        ExploreGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, ThemeUtility.Brighten(T.Accent, 0.14)),
+            ColorSequenceKeypoint.new(1, T.AccentDeep),
+        })
     end)
     ExploreBtn.MouseButton1Click:Connect(function()
         PageUtility.Show(Window, "Page")
     end)
 
-    local CustomBtn = InstanceUtility.Create("TextButton", {
-        Size = UDim2.fromOffset(0, 40),
+    local StudioBtn = InstanceUtility.Create("TextButton", {
+        Size = UDim2.fromOffset(0, 42),
         AutomaticSize = Enum.AutomaticSize.X,
         BackgroundColor3 = Window.Theme.Surface,
-        BackgroundTransparency = 0.25,
+        BackgroundTransparency = math.clamp(Window.Theme.GlassTransparency + 0.08, 0.1, 0.9),
         AutoButtonColor = false,
         FontFace = Fonts.Bold,
-        Text = "Customize UI",
+        Text = "Theme Studio",
         TextSize = 14,
         TextColor3 = QHuyHubSettings.White,
         LayoutOrder = 2,
     }, CtaRow)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, CustomBtn)
-    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 22), PaddingRight = UDim.new(0, 22) }, CustomBtn)
-    local CustomStroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.72 }, CustomBtn)
-    ThemeUtility.Bind(Window, CustomBtn, function(Obj, T)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, StudioBtn)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 22), PaddingRight = UDim.new(0, 22) }, StudioBtn)
+    local StudioStroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.72 }, StudioBtn)
+    ThemeUtility.Bind(Window, StudioBtn, function(Obj, T)
         Obj.BackgroundColor3 = T.Surface
-        Obj.BackgroundTransparency = math.clamp(T.GlassTransparency + 0.08, 0.1, 0.92)
-        CustomStroke.Transparency = 1 - T.StrokeOpacity * 0.5
+        Obj.BackgroundTransparency = math.clamp(T.GlassTransparency + 0.08, 0.1, 0.9)
+        StudioStroke.Transparency = 1 - T.StrokeOpacity * 0.55
     end)
-    CustomBtn.MouseButton1Click:Connect(function()
+    StudioBtn.MouseButton1Click:Connect(function()
         PageUtility.Show(Window, "Settings")
     end)
 
-    -- Lite Banner (Only visible in Lite/Weak device mode)
-    PageUtility.BuildBanner(Window, Page)
+    -- Right Floating Cockpit Telemetry Cluster (Leaves 3D Car Center Completely Unobstructed!)
+    local Telemetry = CardUtility.Create(Window, Page, UDim2.fromOffset(252, 198), UDim2.new(1, -268, 0, 18), 22)
 
-    -- Bottom Bento Telemetry + Quick Access
-    local StatsRow = InstanceUtility.Create("Frame", {
-        BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(14, 344),
-        Size = UDim2.fromOffset(684, 62),
-    }, Page)
-    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, StatsRow)
+    local LP = Players.LocalPlayer
+    local Avatar = InstanceUtility.Create("ImageLabel", {
+        Size = UDim2.fromOffset(38, 38),
+        Position = UDim2.fromOffset(16, 16),
+        BackgroundColor3 = Window.Theme.Accent,
+        BackgroundTransparency = 0.85,
+        Image = QHuyHubSettings.Icons["user"],
+    }, Telemetry)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Avatar)
+    local AvStroke = InstanceUtility.Create("UIStroke", { Color = Window.Theme.Accent, Transparency = 0.45 }, Avatar)
+    ThemeUtility.Bind(Window, Avatar, function(_, T)
+        AvStroke.Color = T.Accent
+    end)
 
-    local function MakeStat(Order: number, Icon: string, Label: string, Initial: string)
-        local Card = CardUtility.Create(Window, StatsRow, UDim2.fromOffset(220, 62), UDim2.new())
-        Card.LayoutOrder = Order
-        CardUtility.Tile(Window, Card, Icon, UDim2.fromOffset(12, 11), 40)
-        local TopL = InstanceUtility.Text(Card, Label, 10, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(62, 13))
-        ThemeUtility.Bind(Window, TopL, function(Obj, T)
-            Obj.TextColor3 = T.Accent
-        end)
-        local ValL = InstanceUtility.Text(Card, Initial, 16, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(62, 28))
-        return ValL
-    end
+    task.spawn(function()
+        if not LP then return end
+        local ok, img = pcall(Players.GetUserThumbnailAsync, Players, LP.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+        if ok and img and Avatar.Parent then
+            Avatar.Image = img
+            Avatar.BackgroundTransparency = 1
+        end
+    end)
 
-    local FpsVal = MakeStat(1, "zap", "PERFORMANCE", "60 FPS")
-    Window.EngineStat = MakeStat(2, "crosshair", "STAGE MODE", Window.Lite and "LITE BANNER" or "3D SUPERCAR")
-    Window.ModulesStat = MakeStat(3, "server", "LOADED MODULES", "0 TABS")
+    local PlayerName = InstanceUtility.Text(Telemetry, LP and LP.DisplayName or "Driver", 14, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(64, 17))
+    PlayerName.AutomaticSize = Enum.AutomaticSize.None
+    PlayerName.Size = UDim2.fromOffset(170, 18)
+    PlayerName.TextTruncate = Enum.TextTruncate.AtEnd
 
-    -- FPS Counter loop
+    local OnlineDot = InstanceUtility.Create("Frame", {
+        Size = UDim2.fromOffset(7, 7),
+        Position = UDim2.fromOffset(64, 40),
+        BackgroundColor3 = Color3.fromRGB(52, 232, 136),
+    }, Telemetry)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, OnlineDot)
+    InstanceUtility.Text(Telemetry, "COCKPIT ONLINE", 10, Fonts.Bold, Color3.fromRGB(152, 230, 185), UDim2.fromOffset(76, 36))
+
+    InstanceUtility.Create("Frame", {
+        Size = UDim2.new(1, -32, 0, 1),
+        Position = UDim2.fromOffset(16, 66),
+        BackgroundColor3 = Color3.new(1, 1, 1),
+        BackgroundTransparency = 0.9,
+        BorderSizePixel = 0,
+    }, Telemetry)
+
+    -- FPS Meter
+    InstanceUtility.Text(Telemetry, "FRAME RATE", 10, Fonts.Bold, QHuyHubSettings.Muted, UDim2.fromOffset(16, 78))
+    local FpsLbl = InstanceUtility.Text(Telemetry, "60 FPS", 13, Fonts.Heavy, Window.Theme.Accent, UDim2.new(1, -16, 0, 76))
+    FpsLbl.AnchorPoint = Vector2.new(1, 0)
+
+    local FpsTrack = InstanceUtility.Create("Frame", {
+        Size = UDim2.new(1, -32, 0, 5),
+        Position = UDim2.fromOffset(16, 98),
+        BackgroundColor3 = Color3.new(1, 1, 1),
+        BackgroundTransparency = 0.9,
+        BorderSizePixel = 0,
+    }, Telemetry)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, FpsTrack)
+    local FpsFill = InstanceUtility.Create("Frame", {
+        Size = UDim2.fromScale(0.85, 1),
+        BackgroundColor3 = Window.Theme.Accent,
+        BorderSizePixel = 0,
+    }, FpsTrack)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, FpsFill)
+
+    ThemeUtility.Bind(Window, FpsLbl, function(Obj, T)
+        Obj.TextColor3 = T.Accent
+        FpsFill.BackgroundColor3 = T.Accent
+    end)
+
+    -- Mini Pills: Stage & Modules
+    local StageTag = InstanceUtility.Text(Telemetry, "STAGE", 10, Fonts.Bold, QHuyHubSettings.Muted, UDim2.fromOffset(16, 118))
+    Window.EngineStat = InstanceUtility.Text(Telemetry, Window.Lite and "LITE" or "3D CAR", 14, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(16, 134))
+
+    InstanceUtility.Text(Telemetry, "MODULES", 10, Fonts.Bold, QHuyHubSettings.Muted, UDim2.fromOffset(138, 118))
+    Window.ModulesStat = InstanceUtility.Text(Telemetry, "0 TABS", 14, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(138, 134))
+
+    local HintLbl = InstanceUtility.Text(Telemetry, "Click to open Theme Studio  →", 11, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(16, 168))
+    ThemeUtility.Bind(Window, HintLbl, function(Obj, T)
+        Obj.TextColor3 = T.Accent
+    end)
+
+    Telemetry.MouseButton1Click:Connect(function()
+        PageUtility.Show(Window, "Settings")
+    end)
+
     local frames = 0
     local lastTick = os.clock()
     table.insert(Window.Connections, RunService.RenderStepped:Connect(function()
         frames += 1
         local now = os.clock()
-        if now - lastTick >= 0.6 then
+        if now - lastTick >= 0.5 then
             local fps = math.floor(frames / (now - lastTick) + 0.5)
-            FpsVal.Text = fps .. " FPS"
+            FpsLbl.Text = fps .. " FPS"
+            InstanceUtility.Tween(FpsFill, 0.35, { Size = UDim2.fromScale(math.clamp(fps / 60, 0.1, 1), 1) })
             frames = 0
             lastTick = now
         end
     end))
 
-    InstanceUtility.Text(Page, "QUICK ACCESS", 11, Fonts.Bold, QHuyHubSettings.Muted, UDim2.fromOffset(16, 420))
+    -- Lite Mode Banner
+    PageUtility.BuildBanner(Window, Page)
+
+    -- Bottom Quick Access Dock Strip
+    InstanceUtility.Text(Page, "QUICK ACCESS", 11, Fonts.Bold, QHuyHubSettings.Muted, UDim2.fromOffset(18, 412))
 
     Window.Quick = InstanceUtility.Create("ScrollingFrame", {
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        Position = UDim2.fromOffset(10, 440),
-        Size = UDim2.fromOffset(692, 98),
+        Position = UDim2.fromOffset(12, 432),
+        Size = UDim2.new(1, -24, 0, 118),
         CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.X,
         ScrollingDirection = Enum.ScrollingDirection.X,
@@ -905,22 +961,22 @@ PageUtility.BuildHome = function(Window: { [string]: any })
     }, Page)
 
     InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, Window.Quick)
-    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 4), PaddingRight = UDim.new(0, 4) }, Window.Quick)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 6), PaddingRight = UDim.new(0, 4) }, Window.Quick)
 end
 
 PageUtility.BuildBanner = function(Window: { [string]: any }, Page: Instance)
     local Fonts = QHuyHubSettings.Fonts
 
     local Banner = InstanceUtility.Create("Frame", {
-        Position = UDim2.fromOffset(14, 212),
-        Size = UDim2.fromOffset(684, 118),
+        Position = UDim2.fromOffset(16, 226),
+        Size = UDim2.new(1, -32, 0, 166),
         BackgroundColor3 = Window.Theme.Surface,
-        BackgroundTransparency = 0.2,
+        BackgroundTransparency = math.clamp(Window.Theme.GlassTransparency + 0.04, 0.08, 0.92),
         ClipsDescendants = true,
         Visible = false,
     }, Page)
 
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 22) }, Banner)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 24) }, Banner)
 
     local Stroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.4 }, Banner)
     local StrokeGrad = InstanceUtility.Create("UIGradient", {
@@ -933,16 +989,44 @@ PageUtility.BuildBanner = function(Window: { [string]: any }, Page: Instance)
         }),
     }, Stroke)
 
-    local Glyph = InstanceUtility.Text(Banner, "Q", 180, Fonts.Heavy, Window.Theme.Accent, UDim2.fromOffset(520, -40))
+    local Glyph = InstanceUtility.Text(Banner, "Q", 260, Fonts.Heavy, Window.Theme.Accent, UDim2.fromOffset(660, -65))
     Glyph.TextTransparency = 0.86
 
-    local Tag = InstanceUtility.Text(Banner, "L I T E   E D I T I O N", 11, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(24, 18))
-    InstanceUtility.Text(Banner, "Everything. One Hub.", 28, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(24, 34))
-    InstanceUtility.Text(Banner, "Smooth glass performance mode active  •  Customizable in UI Settings", 13, Fonts.Medium, QHuyHubSettings.Muted, UDim2.fromOffset(24, 74))
+    local Tag = InstanceUtility.Text(Banner, "L I T E   P E R F O R M A N C E", 11, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(28, 24))
+    InstanceUtility.Text(Banner, "Everything. One Hub.", 34, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(26, 42))
+    InstanceUtility.Text(Banner, "Ultra-light glass showcase  •  Switch back to 3D Supercar anytime in Theme Studio", 13, Fonts.Medium, QHuyHubSettings.Muted, UDim2.fromOffset(28, 86))
+
+    local Chips = InstanceUtility.Create("Frame", {
+        BackgroundTransparency = 1,
+        Position = UDim2.fromOffset(26, 118),
+        AutomaticSize = Enum.AutomaticSize.XY,
+    }, Banner)
+    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, Chips)
+
+    for Order, Label in ipairs({ "60+ FPS", "AUTO SAVE", "THEME STUDIO" }) do
+        local Chip = InstanceUtility.Create("TextLabel", {
+            AutomaticSize = Enum.AutomaticSize.X,
+            Size = UDim2.fromOffset(0, 28),
+            BackgroundColor3 = if Order == 3 then Window.Theme.Accent else Color3.new(1, 1, 1),
+            BackgroundTransparency = if Order == 3 then 0.15 else 0.9,
+            FontFace = Fonts.Bold,
+            Text = Label,
+            TextSize = 11,
+            TextColor3 = QHuyHubSettings.White,
+            LayoutOrder = Order,
+        }, Chips)
+        InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Chip)
+        InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }, Chip)
+        if Order == 3 then
+            ThemeUtility.Bind(Window, Chip, function(Obj, T)
+                Obj.BackgroundColor3 = T.Accent
+            end)
+        end
+    end
 
     ThemeUtility.Bind(Window, Banner, function(Obj, T)
         Obj.BackgroundColor3 = T.Surface
-        Obj.BackgroundTransparency = math.clamp(T.GlassTransparency + 0.05, 0.1, 0.92)
+        Obj.BackgroundTransparency = math.clamp(T.GlassTransparency + 0.04, 0.08, 0.92)
         StrokeGrad.Color = ColorSequence.new(T.Accent)
         Glyph.TextColor3 = T.Accent
         Tag.TextColor3 = T.Accent
@@ -979,7 +1063,6 @@ SearchUtility.Go = function(Window: { [string]: any }, Entry: { [string]: any })
     if not Node then return end
 
     PageUtility.Show(Window, Node.PageName)
-
     if SubTab then
         TabUtility.Select(Node, SubTab)
     end
@@ -990,8 +1073,8 @@ SearchUtility.Go = function(Window: { [string]: any }, Entry: { [string]: any })
 
         Container.CanvasPosition = Vector2.new(0, math.max(0, Container.CanvasPosition.Y + y - 100))
         Entry.Row.BackgroundColor3 = Window.Theme.Accent
-        Entry.Row.BackgroundTransparency = 0.5
-        InstanceUtility.Tween(Entry.Row, 1.5, { BackgroundTransparency = Entry.Holder.Compact and 1 or math.clamp(Window.Theme.GlassTransparency + 0.05, 0.1, 0.92) })
+        Entry.Row.BackgroundTransparency = 0.45
+        InstanceUtility.Tween(Entry.Row, 1.5, { BackgroundTransparency = Entry.Holder.Compact and 1 or math.clamp(Window.Theme.GlassTransparency, 0.05, 0.92) })
     end)
 end
 
@@ -1003,10 +1086,10 @@ end
 
 SearchUtility.AddResult = function(Window: { [string]: any }, Entry: { [string]: any }, Order: number)
     local Title = Entry.Row:FindFirstChild("Title")
-    local Result = CardUtility.Create(Window, Window.Results, UDim2.new(1, -8, 0, 62), UDim2.new())
+    local Result = CardUtility.Create(Window, Window.Results, UDim2.new(1, -8, 0, 62), UDim2.new(), 16)
     Result.LayoutOrder = Order
 
-    InstanceUtility.Text(Result, Title and Title.Text or "", 16, QHuyHubSettings.Fonts.Bold, QHuyHubSettings.White, UDim2.fromOffset(20, 11))
+    InstanceUtility.Text(Result, Title and Title.Text or "", 15, QHuyHubSettings.Fonts.Bold, QHuyHubSettings.White, UDim2.fromOffset(20, 11))
     local PathLbl = InstanceUtility.Text(Result, SearchUtility.GetPath(Entry.Holder), 12, QHuyHubSettings.Fonts.Medium, Window.Theme.Accent, UDim2.fromOffset(20, 34))
     local Chev = InstanceUtility.Icon(Result, "chevron-right", 18, UDim2.new(1, -38, 0.5, -9), Window.Theme.Accent)
 
@@ -1047,16 +1130,45 @@ SearchUtility.Refresh = function(Window: { [string]: any })
             SearchUtility.AddResult(Window, Entry, found)
         end
     end
+
+    if Window.SearchCount then
+        Window.SearchCount.Text = found .. (found == 1 and " MATCH" or " MATCHES")
+    end
 end
 
 PageUtility.BuildSearch = function(Window: { [string]: any })
     local Page = PageUtility.Create(Window, "Search")
+    local Fonts = QHuyHubSettings.Fonts
+
+    local Tag = InstanceUtility.Text(Page, "S P O T L I G H T   S E A R C H", 11, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(18, 10))
+    InstanceUtility.Text(Page, "Search Results", 28, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(16, 26))
+    ThemeUtility.Bind(Window, Tag, function(Obj, T)
+        Obj.TextColor3 = T.Accent
+    end)
+
+    Window.SearchCount = InstanceUtility.Create("TextLabel", {
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -18, 0, 26),
+        Size = UDim2.fromOffset(0, 28),
+        AutomaticSize = Enum.AutomaticSize.X,
+        BackgroundColor3 = Window.Theme.Accent,
+        BackgroundTransparency = 0.84,
+        FontFace = Fonts.Bold,
+        Text = "0 MATCHES",
+        TextSize = 11,
+        TextColor3 = QHuyHubSettings.White,
+    }, Page)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Window.SearchCount)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }, Window.SearchCount)
+    ThemeUtility.Bind(Window, Window.SearchCount, function(Obj, T)
+        Obj.BackgroundColor3 = T.Accent
+    end)
 
     Window.Results = InstanceUtility.Create("ScrollingFrame", {
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        Position = UDim2.fromOffset(10, 10),
-        Size = UDim2.new(1, -20, 1, -20),
+        Position = UDim2.fromOffset(12, 68),
+        Size = UDim2.new(1, -24, 1, -76),
         CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
         ScrollBarThickness = 2,
@@ -1064,36 +1176,60 @@ PageUtility.BuildSearch = function(Window: { [string]: any })
     }, Page)
 
     InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, Window.Results)
-    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 14) }, Window.Results)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 14) }, Window.Results)
 
     ThemeUtility.Bind(Window, Window.Results, function(Obj, T)
         Obj.ScrollBarImageColor3 = T.Accent
     end)
 end
 
+--// ALL MODULES PAGE
 PageUtility.BuildPage = function(Window: { [string]: any })
     local Page = PageUtility.Create(Window, "Page")
+    local Fonts = QHuyHubSettings.Fonts
+
+    local Tag = InstanceUtility.Text(Page, "M O D U L E   D I R E C T O R Y", 11, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(18, 10))
+    InstanceUtility.Text(Page, "ALL MODULES", 30, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(16, 26))
+    ThemeUtility.Bind(Window, Tag, function(Obj, T)
+        Obj.TextColor3 = T.Accent
+    end)
+
+    local Tip = InstanceUtility.Create("TextLabel", {
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -18, 0, 26),
+        Size = UDim2.fromOffset(0, 28),
+        AutomaticSize = Enum.AutomaticSize.X,
+        BackgroundColor3 = Color3.new(1, 1, 1),
+        BackgroundTransparency = 0.92,
+        FontFace = Fonts.Medium,
+        Text = "Hover card to rotate 3D car",
+        TextSize = 12,
+        TextColor3 = QHuyHubSettings.Muted,
+    }, Page)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Tip)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }, Tip)
 
     Window.Grid = InstanceUtility.Create("ScrollingFrame", {
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        Position = UDim2.fromOffset(10, 10),
-        Size = UDim2.new(1, -20, 1, -20),
+        Position = UDim2.fromOffset(12, 68),
+        Size = UDim2.new(1, -24, 1, -76),
         CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
         ScrollBarThickness = 0,
         ScrollBarImageTransparency = 1,
     }, Page)
 
-    InstanceUtility.Create("UIGridLayout", { CellSize = UDim2.fromOffset(220, 112), CellPadding = UDim2.fromOffset(12, 12), SortOrder = Enum.SortOrder.LayoutOrder }, Window.Grid)
+    InstanceUtility.Create("UIGridLayout", { CellSize = UDim2.fromOffset(288, 118), CellPadding = UDim2.fromOffset(14, 14), SortOrder = Enum.SortOrder.LayoutOrder }, Window.Grid)
     InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 14) }, Window.Grid)
 end
 
+--// ABOUT PAGE (Preserves Poses.About Shift = -130 with Luxury Right Dossier)
 PageUtility.AddInfo = function(Window: { [string]: any }, Parent: Instance, y: number, Icon: string, Label: string, Value: string)
-    local Card = CardUtility.Create(Window, Parent, UDim2.fromOffset(332, 82), UDim2.fromOffset(356, y))
-    CardUtility.Tile(Window, Card, Icon, UDim2.fromOffset(16, 19), 44)
-    local Lbl = InstanceUtility.Text(Card, Label, 11, QHuyHubSettings.Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(76, 19))
-    InstanceUtility.Text(Card, Value, 16, QHuyHubSettings.Fonts.Bold, QHuyHubSettings.White, UDim2.fromOffset(76, 38))
+    local Card = CardUtility.Create(Window, Parent, UDim2.fromOffset(396, 84), UDim2.fromOffset(500, y), 20)
+    CardUtility.Tile(Window, Card, Icon, UDim2.fromOffset(16, 20), 44)
+    local Lbl = InstanceUtility.Text(Card, Label, 11, QHuyHubSettings.Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(78, 20))
+    InstanceUtility.Text(Card, Value, 17, QHuyHubSettings.Fonts.Bold, QHuyHubSettings.White, UDim2.fromOffset(78, 39))
 
     ThemeUtility.Bind(Window, Lbl, function(Obj, T)
         Obj.TextColor3 = T.Accent
@@ -1119,20 +1255,19 @@ PageUtility.BuildAbout = function(Window: { [string]: any }, Config: { [string]:
     local left = math.max(0, math.ceil((expires - now) / 86400))
     local used = math.clamp((now - started) / math.max(1, expires - started), 0, 1)
 
-    -- Right-side Dossier layout (leaves left side open for 3D Car Poses.About Shift = -130!)
-    local OwnerTag = InstanceUtility.Text(Page, "O W N E R", 11, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(360, 26))
+    local OwnerTag = InstanceUtility.Text(Page, "O W N E R   &   L I C E N S E", 11, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(504, 24))
     ThemeUtility.Bind(Window, OwnerTag, function(Obj, T)
         Obj.TextColor3 = T.Accent
     end)
 
     local Head = InstanceUtility.Create("Frame", {
         BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(356, 42),
+        Position = UDim2.fromOffset(500, 40),
         AutomaticSize = Enum.AutomaticSize.XY,
     }, Page)
     InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, Head)
 
-    local OwnerLabel = InstanceUtility.Text(Head, Config.Owner or "QHuy", 46, Fonts.Heavy, QHuyHubSettings.White, UDim2.new())
+    local OwnerLabel = InstanceUtility.Text(Head, Config.Owner or "QHuy", 50, Fonts.Heavy, QHuyHubSettings.White, UDim2.new())
     OwnerLabel.LayoutOrder = 1
 
     local Version = InstanceUtility.Create("TextLabel", {
@@ -1153,13 +1288,13 @@ PageUtility.BuildAbout = function(Window: { [string]: any }, Config: { [string]:
         local Params = Instance.new("GetTextBoundsParams")
         Params.Text = OwnerLabel.Text
         Params.Font = Fonts.Heavy
-        Params.Size = 46
+        Params.Size = 50
         Params.Width = math.huge
 
         local ok, Bounds = pcall(TextService.GetTextBoundsAsync, TextService, Params)
-        local room = 330 - (if Version.Text ~= "" then #Version.Text * 8 + 38 else 0)
+        local room = 392 - (if Version.Text ~= "" then #Version.Text * 8 + 40 else 0)
         if not ok then return end
-        OwnerLabel.TextSize = if Bounds.X <= room then 46 else math.max(20, math.floor(46 * room / Bounds.X))
+        OwnerLabel.TextSize = if Bounds.X <= room then 50 else math.max(22, math.floor(50 * room / Bounds.X))
     end
 
     task.spawn(FitOwner)
@@ -1167,24 +1302,24 @@ PageUtility.BuildAbout = function(Window: { [string]: any }, Config: { [string]:
         task.spawn(FitOwner)
     end)
 
-    local AboutTxt = InstanceUtility.Text(Page, Config.About or "", 14, Fonts.Medium, Color3.fromRGB(175, 175, 184), UDim2.fromOffset(360, 102))
+    local AboutTxt = InstanceUtility.Text(Page, Config.About or "", 14, Fonts.Medium, Color3.fromRGB(178, 178, 186), UDim2.fromOffset(504, 102))
     AboutTxt.AutomaticSize = Enum.AutomaticSize.None
-    AboutTxt.Size = UDim2.fromOffset(330, 44)
+    AboutTxt.Size = UDim2.fromOffset(392, 42)
     AboutTxt.TextWrapped = true
 
-    local Card = CardUtility.Create(Window, Page, UDim2.fromOffset(332, 132), UDim2.fromOffset(356, 154))
-    CardUtility.Tile(Window, Card, "crown", UDim2.fromOffset(16, 18), 44)
+    local Card = CardUtility.Create(Window, Page, UDim2.fromOffset(396, 134), UDim2.fromOffset(500, 154), 22)
+    CardUtility.Tile(Window, Card, "crown", UDim2.fromOffset(16, 18), 46)
 
-    local SubTitle = InstanceUtility.Text(Card, "S U B S C R I P T I O N", 11, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(74, 18))
-    InstanceUtility.Text(Card, Subscription.Plan or "Free", 20, Fonts.Bold, QHuyHubSettings.White, UDim2.fromOffset(74, 36))
+    local SubTitle = InstanceUtility.Text(Card, "S U B S C R I P T I O N", 11, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(78, 18))
+    InstanceUtility.Text(Card, Subscription.Plan or "Free", 21, Fonts.Bold, QHuyHubSettings.White, UDim2.fromOffset(78, 37))
     InstanceUtility.Text(Card, "Expires in " .. left .. " days", 12, Fonts.Medium, Color3.fromRGB(175, 175, 182), UDim2.fromOffset(18, 86))
 
     local Date = InstanceUtility.Text(Card, os.date("%d %b %Y", expires), 12, Fonts.Bold, Color3.fromRGB(225, 225, 230), UDim2.new(1, -18, 0, 86))
     Date.AnchorPoint = Vector2.new(1, 0)
 
     local Badge = InstanceUtility.Create("TextLabel", {
-        Size = UDim2.fromOffset(68, 24),
-        Position = UDim2.new(1, -84, 0, 20),
+        Size = UDim2.fromOffset(70, 24),
+        Position = UDim2.new(1, -88, 0, 20),
         BackgroundColor3 = Window.Theme.Accent,
         FontFace = Fonts.Bold,
         Text = Subscription.Status or "ACTIVE",
@@ -1194,7 +1329,7 @@ PageUtility.BuildAbout = function(Window: { [string]: any }, Config: { [string]:
     InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Badge)
 
     local Track = InstanceUtility.Create("Frame", {
-        Size = UDim2.new(1, -36, 0, 5),
+        Size = UDim2.new(1, -36, 0, 6),
         Position = UDim2.fromOffset(18, 110),
         BackgroundColor3 = Color3.new(1, 1, 1),
         BackgroundTransparency = 0.88,
@@ -1215,8 +1350,8 @@ PageUtility.BuildAbout = function(Window: { [string]: any }, Config: { [string]:
         Fill.BackgroundColor3 = T.Accent
     end)
 
-    PageUtility.AddInfo(Window, Page, 300, "message-circle", "D I S C O R D", Config.Discord or "")
-    PageUtility.AddInfo(Window, Page, 396, "globe", "W E B S I T E", Config.Website or "")
+    PageUtility.AddInfo(Window, Page, 302, "message-circle", "D I S C O R D", Config.Discord or "")
+    PageUtility.AddInfo(Window, Page, 400, "globe", "W E B S I T E", Config.Website or "")
 end
 
 --// Section Utility
@@ -1232,13 +1367,13 @@ SectionUtility.GetColumns = function(Tab: { [string]: any })
     Tab.Columns = {}
     for Index = 0, 1 do
         local Column = InstanceUtility.Create("Frame", {
-            Size = UDim2.new(0.5, -6, 0, 0),
-            Position = UDim2.new(Index * 0.5, Index * 6, 0, 0),
+            Size = UDim2.new(0.5, -7, 0, 0),
+            Position = UDim2.new(Index * 0.5, Index * 7, 0, 0),
             AutomaticSize = Enum.AutomaticSize.Y,
             BackgroundTransparency = 1,
         }, Holder)
 
-        InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, Column)
+        InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder }, Column)
         table.insert(Tab.Columns, Column)
     end
 
@@ -1260,21 +1395,25 @@ SectionUtility.AddSection = function(Tab: { [string]: any }, Config: { [string]:
         LayoutOrder = Tab.SectionCount,
     }, Columns[(Tab.SectionCount - 1) % 2 + 1])
 
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 18) }, Card)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 20) }, Card)
     InstanceUtility.Create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, Card)
-    InstanceUtility.Create("UIPadding", { PaddingBottom = UDim.new(0, 8) }, Card)
+    InstanceUtility.Create("UIPadding", { PaddingBottom = UDim.new(0, 10) }, Card)
 
     local Stroke = InstanceUtility.Create("UIStroke", {
         Color = Color3.new(1, 1, 1),
-        Thickness = 1.2,
+        Thickness = 1.25,
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
     }, Card)
 
     local StrokeGrad = InstanceUtility.Create("UIGradient", {
-        Color = ColorSequence.new(Window.Theme.Accent),
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, ThemeUtility.Brighten(Window.Theme.Accent, 0.15)),
+            ColorSequenceKeypoint.new(0.6, Window.Theme.Accent),
+            ColorSequenceKeypoint.new(1, Color3.new(1, 1, 1)),
+        }),
         Rotation = 35,
         Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.25),
+            NumberSequenceKeypoint.new(0, 0.2),
             NumberSequenceKeypoint.new(0.75, 0.9),
             NumberSequenceKeypoint.new(1, 0.95),
         }),
@@ -1283,40 +1422,43 @@ SectionUtility.AddSection = function(Tab: { [string]: any }, Config: { [string]:
     ThemeUtility.Bind(Window, Card, function(Obj, T)
         Obj.BackgroundColor3 = T.Surface
         Obj.BackgroundTransparency = math.clamp(T.GlassTransparency, 0.04, 0.95)
-        StrokeGrad.Color = ColorSequence.new(T.Accent)
+        StrokeGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, ThemeUtility.Brighten(T.Accent, 0.15)),
+            ColorSequenceKeypoint.new(0.6, T.Accent),
+            ColorSequenceKeypoint.new(1, Color3.new(1, 1, 1)),
+        })
         Stroke.Transparency = 1 - T.StrokeOpacity
     end)
 
     local Head = InstanceUtility.Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 68),
+        Size = UDim2.new(1, 0, 0, 72),
         BackgroundTransparency = 1,
     }, Card)
 
-    -- Accent bar next to section title
-    local AccentStrip = InstanceUtility.Create("Frame", {
-        Size = UDim2.fromOffset(3, 28),
-        Position = UDim2.fromOffset(16, 18),
+    local Strip = InstanceUtility.Create("Frame", {
+        Size = UDim2.fromOffset(3, 30),
+        Position = UDim2.fromOffset(18, 20),
         BackgroundColor3 = Window.Theme.Accent,
         BorderSizePixel = 0,
     }, Head)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, AccentStrip)
-    ThemeUtility.Bind(Window, AccentStrip, function(Obj, T)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Strip)
+    ThemeUtility.Bind(Window, Strip, function(Obj, T)
         Obj.BackgroundColor3 = T.Accent
     end)
 
-    InstanceUtility.Text(Head, string.upper(Config.Name), 15, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(28, 16))
+    InstanceUtility.Text(Head, string.upper(Config.Name), 16, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(32, 18))
 
-    local Desc = InstanceUtility.Text(Head, Config.Desc or "", 12, Fonts.Medium, Color3.fromRGB(160, 160, 168), UDim2.fromOffset(28, 36))
+    local Desc = InstanceUtility.Text(Head, Config.Desc or "", 12, Fonts.Medium, Color3.fromRGB(160, 160, 170), UDim2.fromOffset(32, 39))
     Desc.AutomaticSize = Enum.AutomaticSize.None
-    Desc.Size = UDim2.new(1, -86, 0, 28)
+    Desc.Size = UDim2.new(1, -98, 0, 28)
     Desc.TextWrapped = true
     Desc.TextYAlignment = Enum.TextYAlignment.Top
 
-    CardUtility.Tile(Window, Head, Config.Icon or "settings", UDim2.new(1, -56, 0, 14), 40)
+    CardUtility.Tile(Window, Head, Config.Icon or "settings", UDim2.new(1, -60, 0, 14), 42)
 
-    local Divider = InstanceUtility.Create("Frame", {
-        Size = UDim2.new(1, -32, 0, 1),
-        Position = UDim2.fromOffset(16, 67),
+    InstanceUtility.Create("Frame", {
+        Size = UDim2.new(1, -36, 0, 1),
+        Position = UDim2.fromOffset(18, 71),
         BackgroundColor3 = Color3.new(1, 1, 1),
         BackgroundTransparency = 0.92,
         BorderSizePixel = 0,
@@ -1351,8 +1493,8 @@ end
 --// Controls
 ControlUtility.Row = function(Tab: { [string]: any }, Name: string, Desc: string?)
     local Window = Tab.Window
-    local h = (Tab.Compact and 44 or 60) + (Desc and 15 or 0)
-    local y = Tab.Compact and 14 or 20
+    local h = (Tab.Compact and 46 or 62) + (Desc and 15 or 0)
+    local y = Tab.Compact and 14 or 21
 
     local Row = InstanceUtility.Create("TextButton", {
         Size = UDim2.new(1, 0, 0, h),
@@ -1362,7 +1504,7 @@ ControlUtility.Row = function(Tab: { [string]: any }, Name: string, Desc: string
         Text = "",
     }, Tab.Container)
 
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 14) }, Row)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 16) }, Row)
     local Stroke = InstanceUtility.Create("UIStroke", {
         Color = Color3.new(1, 1, 1),
         Transparency = Tab.Compact and 1 or 0.9,
@@ -1373,7 +1515,7 @@ ControlUtility.Row = function(Tab: { [string]: any }, Name: string, Desc: string
         ThemeUtility.Bind(Window, Row, function(Obj, T)
             Obj.BackgroundColor3 = T.Surface
             Obj.BackgroundTransparency = math.clamp(T.GlassTransparency, 0.04, 0.95)
-            Stroke.Transparency = 1 - T.StrokeOpacity * 0.25
+            Stroke.Transparency = 1 - T.StrokeOpacity * 0.3
         end)
     else
         Row.MouseEnter:Connect(function()
@@ -1384,10 +1526,10 @@ ControlUtility.Row = function(Tab: { [string]: any }, Name: string, Desc: string
         end)
     end
 
-    InstanceUtility.Text(Row, Name, Tab.Compact and 14 or 16, Tab.Compact and QHuyHubSettings.Fonts.Medium or QHuyHubSettings.Fonts.Bold, QHuyHubSettings.White, UDim2.fromOffset(18, y)).Name = "Title"
+    InstanceUtility.Text(Row, Name, Tab.Compact and 14 or 16, Tab.Compact and QHuyHubSettings.Fonts.Medium or QHuyHubSettings.Fonts.Bold, QHuyHubSettings.White, UDim2.fromOffset(20, y)).Name = "Title"
 
     if Desc then
-        InstanceUtility.Text(Row, Desc, 11, QHuyHubSettings.Fonts.Medium, Color3.fromRGB(140, 140, 150), UDim2.fromOffset(18, y + 19))
+        InstanceUtility.Text(Row, Desc, 12, QHuyHubSettings.Fonts.Medium, Color3.fromRGB(140, 140, 150), UDim2.fromOffset(20, y + 19))
     end
 
     if Window then
@@ -1412,12 +1554,12 @@ ControlUtility.AddToggle = function(Tab: { [string]: any }, Config: { [string]: 
     local Toggle = { Value = Config.Default == true }
 
     local Track = InstanceUtility.Create("Frame", {
-        Size = UDim2.fromOffset(48, 26),
-        Position = UDim2.new(1, -66, 0.5, -13),
-        BackgroundColor3 = Color3.fromRGB(52, 52, 60),
+        Size = UDim2.fromOffset(50, 26),
+        Position = UDim2.new(1, -68, 0.5, -13),
+        BackgroundColor3 = Color3.fromRGB(50, 50, 58),
     }, Row)
     InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Track)
-    local TrackStroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.85 }, Track)
+    local TrackStroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.86 }, Track)
 
     local Knob = InstanceUtility.Create("Frame", {
         Size = UDim2.fromOffset(20, 20),
@@ -1437,9 +1579,9 @@ ControlUtility.AddToggle = function(Tab: { [string]: any }, Config: { [string]: 
         local Value = if arg1 == Toggle then arg2 else arg1
         Toggle.Value = Value == true
 
-        InstanceUtility.Tween(Track, 0.25, { BackgroundColor3 = Toggle.Value and Window.Theme.Accent or Color3.fromRGB(52, 52, 60) })
-        InstanceUtility.Tween(TrackStroke, 0.25, { Color = Toggle.Value and Window.Theme.Accent or Color3.new(1, 1, 1), Transparency = Toggle.Value and 0.4 or 0.85 })
-        InstanceUtility.Tween(Knob, 0.25, { Position = UDim2.fromOffset(Toggle.Value and 25 or 3, 3) })
+        InstanceUtility.Tween(Track, 0.25, { BackgroundColor3 = Toggle.Value and Window.Theme.Accent or Color3.fromRGB(50, 50, 58) })
+        InstanceUtility.Tween(TrackStroke, 0.25, { Color = Toggle.Value and Window.Theme.Accent or Color3.new(1, 1, 1), Transparency = Toggle.Value and 0.35 or 0.86 })
+        InstanceUtility.Tween(Knob, 0.25, { Position = UDim2.fromOffset(Toggle.Value and 27 or 3, 3) })
 
         if Config.Callback then
             task.spawn(Config.Callback, Toggle.Value)
@@ -1462,17 +1604,17 @@ end
 ControlUtility.AddButton = function(Tab: { [string]: any }, Config: { [string]: any })
     local Window = Tab.Window
     local Row = ControlUtility.Row(Tab, Config.Name, Config.Desc)
-    local Icon = InstanceUtility.Icon(Row, "chevron-right", 18, UDim2.new(1, -36, 0.5, -9), Window.Theme.Accent)
+    local Icon = InstanceUtility.Icon(Row, "chevron-right", 18, UDim2.new(1, -38, 0.5, -9), Window.Theme.Accent)
 
     ThemeUtility.Bind(Window, Icon, function(Obj, T)
         Obj.ImageColor3 = T.Accent
     end)
 
     Row.MouseButton1Click:Connect(function()
-        InstanceUtility.Tween(Icon, 0.15, { Position = UDim2.new(1, -30, 0.5, -9) })
-        task.delay(0.15, function()
+        InstanceUtility.Tween(Icon, 0.14, { Position = UDim2.new(1, -31, 0.5, -9) })
+        task.delay(0.14, function()
             if Icon.Parent then
-                InstanceUtility.Tween(Icon, 0.2, { Position = UDim2.new(1, -36, 0.5, -9) })
+                InstanceUtility.Tween(Icon, 0.2, { Position = UDim2.new(1, -38, 0.5, -9) })
             end
         end)
         if Config.Callback then
@@ -1540,23 +1682,23 @@ ControlUtility.AddSlider = function(Tab: { [string]: any }, Config: { [string]: 
     local Min = Config.Min or 0
     local Max = Config.Max or 100
     local Step = Config.Step or 1
-    local Slider = { Value = nil }
+    local Slider = { Value = Min }
     local top = Row.Size.Y.Offset
 
     Row.Size = UDim2.new(1, 0, 0, top + 20)
 
-    local Label = InstanceUtility.Text(Row, "", 13, QHuyHubSettings.Fonts.Bold, Window.Theme.Accent, UDim2.new(1, -18, 0, top / 2 - 8))
+    local Label = InstanceUtility.Text(Row, "", 13, QHuyHubSettings.Fonts.Bold, Window.Theme.Accent, UDim2.new(1, -20, 0, top / 2 - 8))
     Label.AnchorPoint = Vector2.new(1, 0)
 
     local Bar = InstanceUtility.Create("Frame", {
-        Size = UDim2.new(1, -36, 0, 22),
-        Position = UDim2.fromOffset(18, top - 10),
+        Size = UDim2.new(1, -40, 0, 22),
+        Position = UDim2.fromOffset(20, top - 10),
         BackgroundTransparency = 1,
     }, Row)
 
     local Track = InstanceUtility.Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 5),
-        Position = UDim2.new(0, 0, 0.5, -2.5),
+        Size = UDim2.new(1, 0, 0, 6),
+        Position = UDim2.new(0, 0, 0.5, -3),
         BackgroundColor3 = Color3.fromRGB(52, 52, 60),
         BorderSizePixel = 0,
     }, Bar)
@@ -1564,20 +1706,29 @@ ControlUtility.AddSlider = function(Tab: { [string]: any }, Config: { [string]: 
 
     local Fill = InstanceUtility.Create("Frame", {
         Size = UDim2.fromScale(0, 1),
-        BackgroundColor3 = Window.Theme.Accent,
+        BackgroundColor3 = Color3.new(1, 1, 1),
         BorderSizePixel = 0,
     }, Track)
     InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Fill)
+    local FillGrad = InstanceUtility.Create("UIGradient", {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Window.Theme.AccentDeep),
+            ColorSequenceKeypoint.new(1, ThemeUtility.Brighten(Window.Theme.Accent, 0.15)),
+        }),
+    }, Fill)
 
     local Knob = InstanceUtility.Create("Frame", {
-        Size = UDim2.fromOffset(14, 14),
-        Position = UDim2.new(0, -7, 0.5, -7),
+        Size = UDim2.fromOffset(15, 15),
+        Position = UDim2.new(0, -7.5, 0.5, -7.5),
         BackgroundColor3 = Color3.new(1, 1, 1),
     }, Track)
     InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Knob)
 
-    ThemeUtility.Bind(Window, Fill, function(Obj, T)
-        Obj.BackgroundColor3 = T.Accent
+    ThemeUtility.Bind(Window, Fill, function(_, T)
+        FillGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, T.AccentDeep),
+            ColorSequenceKeypoint.new(1, ThemeUtility.Brighten(T.Accent, 0.15)),
+        })
         Label.TextColor3 = T.Accent
     end)
 
@@ -1588,13 +1739,12 @@ ControlUtility.AddSlider = function(Tab: { [string]: any }, Config: { [string]: 
 
         Label.Text = string.format("%." .. (Config.Decimals or 0) .. "f", v) .. (Config.Suffix or "")
         InstanceUtility.Tween(Fill, 0.14, { Size = UDim2.fromScale(alpha, 1) })
-        InstanceUtility.Tween(Knob, 0.14, { Position = UDim2.new(alpha, -7, 0.5, -7) })
+        InstanceUtility.Tween(Knob, 0.14, { Position = UDim2.new(alpha, -7.5, 0.5, -7.5) })
 
         if v == Slider.Value then return end
-        local isInitial = Slider.Value == nil
         Slider.Value = v
 
-        if not isInitial and Config.Callback then
+        if Config.Callback then
             task.spawn(Config.Callback, v)
         end
     end
@@ -1635,14 +1785,14 @@ ControlUtility.AddDropdown = function(Tab: { [string]: any }, Config: { [string]
 
     Row.ClipsDescendants = true
 
-    local Label = InstanceUtility.Text(Row, "", 13, QHuyHubSettings.Fonts.Medium, QHuyHubSettings.Muted, UDim2.new(1, -44, 0, top / 2 - 8))
+    local Label = InstanceUtility.Text(Row, "", 13, QHuyHubSettings.Fonts.Medium, QHuyHubSettings.Muted, UDim2.new(1, -46, 0, top / 2 - 8))
     Label.AnchorPoint = Vector2.new(1, 0)
     Label.AutomaticSize = Enum.AutomaticSize.None
-    Label.Size = UDim2.fromOffset(140, 16)
+    Label.Size = UDim2.fromOffset(160, 16)
     Label.TextXAlignment = Enum.TextXAlignment.Right
     Label.TextTruncate = Enum.TextTruncate.AtEnd
 
-    local Arrow = InstanceUtility.Icon(Row, "chevron-right", 16, UDim2.new(1, -34, 0, top / 2 - 8), Window.Theme.Accent)
+    local Arrow = InstanceUtility.Icon(Row, "chevron-right", 16, UDim2.new(1, -36, 0, top / 2 - 8), Window.Theme.Accent)
     Arrow.Rotation = 90
 
     ThemeUtility.Bind(Window, Arrow, function(Obj, T)
@@ -1650,12 +1800,12 @@ ControlUtility.AddDropdown = function(Tab: { [string]: any }, Config: { [string]
     end)
 
     local List = InstanceUtility.Create("ScrollingFrame", {
-        Size = UDim2.new(1, -20, 0, math.min(#Values, 6) * 34),
+        Size = UDim2.new(1, -24, 0, math.min(#Values, 6) * 34),
         CanvasSize = UDim2.fromOffset(0, #Values * 34),
         BorderSizePixel = 0,
         ScrollBarThickness = 2,
         ScrollBarImageColor3 = Window.Theme.Accent,
-        Position = UDim2.fromOffset(10, top),
+        Position = UDim2.fromOffset(12, top),
         BackgroundTransparency = 1,
     }, Row)
 
@@ -1759,7 +1909,7 @@ ControlUtility.AddDropdown = function(Tab: { [string]: any }, Config: { [string]
         end
         Values = New
         Dropdown.Options = {}
-        List.Size = UDim2.new(1, -20, 0, math.min(#Values, 6) * 34)
+        List.Size = UDim2.new(1, -24, 0, math.min(#Values, 6) * 34)
         List.CanvasSize = UDim2.fromOffset(0, #Values * 34)
 
         for Order, Name in ipairs(Values) do
@@ -1800,8 +1950,8 @@ ControlUtility.AddInput = function(Tab: { [string]: any }, Config: { [string]: a
 
     local Box = InstanceUtility.Create("TextBox", {
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -18, 0.5, 0),
-        Size = UDim2.fromOffset(144, 30),
+        Position = UDim2.new(1, -20, 0.5, 0),
+        Size = UDim2.fromOffset(166, 32),
         BackgroundColor3 = Color3.new(1, 1, 1),
         BackgroundTransparency = 0.92,
         FontFace = QHuyHubSettings.Fonts.Medium,
@@ -1868,27 +2018,30 @@ ControlUtility.AddColor = function(Tab: { [string]: any }, Config: { [string]: a
 
     Row.ClipsDescendants = true
 
+    local HexTag = InstanceUtility.Text(Row, "#" .. string.upper(Picker.Value:ToHex()), 11, QHuyHubSettings.Fonts.Bold, QHuyHubSettings.Muted, UDim2.new(1, -72, 0, top / 2 - 7))
+    HexTag.AnchorPoint = Vector2.new(1, 0)
+
     local Swatch = InstanceUtility.Create("Frame", {
-        Size = UDim2.fromOffset(42, 22),
-        Position = UDim2.new(1, -60, 0, top / 2 - 11),
+        Size = UDim2.fromOffset(44, 24),
+        Position = UDim2.new(1, -64, 0, top / 2 - 12),
         BackgroundColor3 = Picker.Value,
     }, Row)
     InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 8) }, Swatch)
     InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.65 }, Swatch)
 
     local Square = InstanceUtility.Create("Frame", {
-        Size = UDim2.new(1, -76, 0, 114),
-        Position = UDim2.fromOffset(18, top + 8),
+        Size = UDim2.new(1, -82, 0, 118),
+        Position = UDim2.fromOffset(20, top + 8),
         BackgroundColor3 = Color3.fromHSV(h, 1, 1),
     }, Row)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 10) }, Square)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 12) }, Square)
 
     local Light = InstanceUtility.Create("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1) }, Square)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 10) }, Light)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 12) }, Light)
     InstanceUtility.Create("UIGradient", { Transparency = NumberSequence.new(0, 1) }, Light)
 
     local Dark = InstanceUtility.Create("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0) }, Square)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 10) }, Dark)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 12) }, Dark)
     InstanceUtility.Create("UIGradient", { Transparency = NumberSequence.new(1, 0), Rotation = 90 }, Dark)
 
     local Dot = InstanceUtility.Create("Frame", {
@@ -1901,8 +2054,8 @@ ControlUtility.AddColor = function(Tab: { [string]: any }, Config: { [string]: a
     InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 2 }, Dot)
 
     local Hue = InstanceUtility.Create("Frame", {
-        Size = UDim2.fromOffset(18, 114),
-        Position = UDim2.new(1, -36, 0, top + 8),
+        Size = UDim2.fromOffset(18, 118),
+        Position = UDim2.new(1, -38, 0, top + 8),
         BackgroundColor3 = Color3.new(1, 1, 1),
     }, Row)
     InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 9) }, Hue)
@@ -1924,6 +2077,7 @@ ControlUtility.AddColor = function(Tab: { [string]: any }, Config: { [string]: a
     Picker.Refresh = function(Silent: boolean?)
         Picker.Value = Color3.fromHSV(h, s, v)
         Swatch.BackgroundColor3 = Picker.Value
+        HexTag.Text = "#" .. string.upper(Picker.Value:ToHex())
         Square.BackgroundColor3 = Color3.fromHSV(h, 1, 1)
         Dot.Position = UDim2.fromScale(s, 1 - v)
         Mark.Position = UDim2.fromScale(0.5, h)
@@ -1957,7 +2111,7 @@ ControlUtility.AddColor = function(Tab: { [string]: any }, Config: { [string]: a
 
     Picker.Toggle = function(Open: boolean)
         Picker.Open = Open
-        InstanceUtility.Tween(Row, 0.35, { Size = UDim2.new(1, 0, 0, Open and top + 136 or top) })
+        InstanceUtility.Tween(Row, 0.35, { Size = UDim2.new(1, 0, 0, Open and top + 140 or top) })
     end
 
     ControlUtility.Head(Row, top).MouseButton1Click:Connect(function()
@@ -1973,11 +2127,11 @@ ControlUtility.AddColor = function(Tab: { [string]: any }, Config: { [string]: a
 end
 
 ControlUtility.AddLabel = function(Tab: { [string]: any }, Text: string)
-    local Label = InstanceUtility.Text(Tab.Container, Text, 12, QHuyHubSettings.Fonts.Medium, QHuyHubSettings.Muted, UDim2.new())
+    local Label = InstanceUtility.Text(Tab.Container, Text, 13, QHuyHubSettings.Fonts.Medium, QHuyHubSettings.Muted, UDim2.new())
     Label.AutomaticSize = Enum.AutomaticSize.Y
     Label.Size = UDim2.new(1, 0, 0, 0)
     Label.TextWrapped = true
-    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6) }, Label)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 20), PaddingRight = UDim.new(0, 20), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6) }, Label)
     return Label
 end
 
@@ -1987,8 +2141,8 @@ ControlUtility.AddKeybind = function(Tab: { [string]: any }, Config: { [string]:
 
     local Pill = InstanceUtility.Create("TextLabel", {
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -18, 0.5, 0),
-        Size = UDim2.fromOffset(0, 26),
+        Position = UDim2.new(1, -20, 0.5, 0),
+        Size = UDim2.fromOffset(0, 28),
         AutomaticSize = Enum.AutomaticSize.X,
         BackgroundColor3 = Color3.new(1, 1, 1),
         BackgroundTransparency = 0.89,
@@ -1998,7 +2152,8 @@ ControlUtility.AddKeybind = function(Tab: { [string]: any }, Config: { [string]:
         TextColor3 = QHuyHubSettings.White,
     }, Row)
     InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 8) }, Pill)
-    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 11) }, Pill)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, Pill)
+    InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.84 }, Pill)
 
     Keybind.Set = function(arg1: any, arg2: any)
         local Value = if arg1 == Keybind then arg2 else arg1
@@ -2050,7 +2205,7 @@ TabUtility.CreateContainer = function(Parent: Instance, Slot: number)
         ScrollBarImageTransparency = 1,
     }, Parent)
 
-    InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, Container)
+    InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, Container)
     InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 2), PaddingRight = UDim.new(0, 2), PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 14) }, Container)
     return Container
 end
@@ -2130,32 +2285,45 @@ TabUtility.AddSubTab = function(Tab: { [string]: any }, Name: string)
 end
 
 TabUtility.AddCard = function(Window: { [string]: any }, Tab: { [string]: any }, Parent: Instance, Wide: boolean)
-    local Card = CardUtility.Create(Window, Parent, Wide and UDim2.fromOffset(220, 112) or UDim2.fromOffset(196, 86), UDim2.new())
+    local Card = CardUtility.Create(Window, Parent, Wide and UDim2.fromOffset(288, 118) or UDim2.fromOffset(214, 102), UDim2.new(), 20)
     local Fonts = QHuyHubSettings.Fonts
 
     Card.LayoutOrder = Tab.Index
 
-    if Wide then
-        CardUtility.Tile(Window, Card, Tab.Icon, UDim2.fromOffset(14, 16), 40)
-        InstanceUtility.Text(Card, Tab.Name, 16, Fonts.Bold, QHuyHubSettings.White, UDim2.fromOffset(66, 18))
-        local Desc = InstanceUtility.Text(Card, Tab.Desc, 12, Fonts.Medium, Color3.fromRGB(165, 165, 174), UDim2.fromOffset(16, 68))
+    -- Glowing Bottom Accent Line on Quick Access Cards
+    if not Wide then
+        local GlowBar = InstanceUtility.Create("Frame", {
+            AnchorPoint = Vector2.new(0.5, 1),
+            Position = UDim2.new(0.5, 0, 1, -1),
+            Size = UDim2.fromOffset(72, 2),
+            BackgroundColor3 = Window.Theme.Accent,
+            BorderSizePixel = 0,
+        }, Card)
+        InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, GlowBar)
+        ThemeUtility.Bind(Window, GlowBar, function(Obj, T)
+            Obj.BackgroundColor3 = T.Accent
+        end)
+
+        InstanceUtility.Text(Card, Tab.Name, 19, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(18, 16))
+        local Desc = InstanceUtility.Text(Card, Tab.Desc, 12, Fonts.Medium, Color3.fromRGB(172, 168, 174), UDim2.fromOffset(18, 44))
         Desc.AutomaticSize = Enum.AutomaticSize.None
-        Desc.Size = UDim2.fromOffset(188, 34)
-        Desc.TextWrapped = true
-        Desc.TextYAlignment = Enum.TextYAlignment.Top
-        InstanceUtility.Text(Card, string.format("%02d", Tab.Index), 10, Fonts.Bold, Color3.fromRGB(125, 125, 134), UDim2.new(1, -30, 0, 12))
-    else
-        InstanceUtility.Text(Card, Tab.Name, 18, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(16, 14))
-        local Desc = InstanceUtility.Text(Card, Tab.Desc, 11, Fonts.Medium, Color3.fromRGB(175, 170, 174), UDim2.fromOffset(16, 40))
-        Desc.AutomaticSize = Enum.AutomaticSize.None
-        Desc.Size = UDim2.fromOffset(118, 36)
+        Desc.Size = UDim2.fromOffset(128, 38)
         Desc.TextWrapped = true
         Desc.TextYAlignment = Enum.TextYAlignment.Top
 
-        local Ic = InstanceUtility.Icon(Card, Tab.Icon, 30, UDim2.new(1, -44, 0.5, -15), Window.Theme.Accent)
+        local Ic = InstanceUtility.Icon(Card, Tab.Icon, 34, UDim2.new(1, -50, 0.5, -17), Window.Theme.Accent)
         ThemeUtility.Bind(Window, Ic, function(Obj, T)
             Obj.ImageColor3 = T.Accent
         end)
+    else
+        CardUtility.Tile(Window, Card, Tab.Icon, UDim2.fromOffset(16, 18), 44)
+        InstanceUtility.Text(Card, Tab.Name, 18, Fonts.Bold, QHuyHubSettings.White, UDim2.fromOffset(74, 21))
+        local Desc = InstanceUtility.Text(Card, Tab.Desc, 12, Fonts.Medium, Color3.fromRGB(165, 165, 174), UDim2.fromOffset(18, 72))
+        Desc.AutomaticSize = Enum.AutomaticSize.None
+        Desc.Size = UDim2.fromOffset(252, 34)
+        Desc.TextWrapped = true
+        Desc.TextYAlignment = Enum.TextYAlignment.Top
+        InstanceUtility.Text(Card, string.format("%02d", Tab.Index), 10, Fonts.Bold, Color3.fromRGB(125, 125, 134), UDim2.new(1, -32, 0, 14))
     end
 
     Card.MouseButton1Click:Connect(function()
@@ -2171,183 +2339,252 @@ TabUtility.AddCard = function(Window: { [string]: any }, Tab: { [string]: any },
     return Card
 end
 
---// UI Customizer Settings Page (Built-in Real-time Theme & Transparency Studio)
-SettingsPageUtility.Build = function(Window: { [string]: any })
+--// THEME STUDIO PAGE (Visual Presets Strip + Real-time Controls)
+StudioUtility.Build = function(Window: { [string]: any })
     local Page = PageUtility.Create(Window, "Settings")
+    local Fonts = QHuyHubSettings.Fonts
+
+    -- Studio Header
+    local Tag = InstanceUtility.Text(Page, "L I V E   C U S T O M I Z E R", 11, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(18, 8))
+    InstanceUtility.Text(Page, "THEME STUDIO", 26, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(16, 22))
+    ThemeUtility.Bind(Window, Tag, function(Obj, T)
+        Obj.TextColor3 = T.Accent
+    end)
+
+    -- Header Quick Actions (Save & Reset)
+    local Actions = InstanceUtility.Create("Frame", {
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -16, 0, 14),
+        Size = UDim2.fromOffset(0, 38),
+        AutomaticSize = Enum.AutomaticSize.X,
+        BackgroundTransparency = 1,
+    }, Page)
+    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, Actions)
+
+    local ResetBtn = InstanceUtility.Create("TextButton", {
+        Size = UDim2.fromOffset(0, 36),
+        AutomaticSize = Enum.AutomaticSize.X,
+        BackgroundColor3 = Color3.new(1, 1, 1),
+        BackgroundTransparency = 0.9,
+        AutoButtonColor = false,
+        FontFace = Fonts.Bold,
+        Text = "Reset",
+        TextSize = 13,
+        TextColor3 = QHuyHubSettings.White,
+        LayoutOrder = 1,
+    }, Actions)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, ResetBtn)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18) }, ResetBtn)
+
+    local SaveBtn = InstanceUtility.Create("TextButton", {
+        Size = UDim2.fromOffset(0, 36),
+        AutomaticSize = Enum.AutomaticSize.X,
+        BackgroundColor3 = Window.Theme.Accent,
+        AutoButtonColor = false,
+        FontFace = Fonts.Bold,
+        Text = "Save Theme",
+        TextSize = 13,
+        TextColor3 = Color3.new(1, 1, 1),
+        LayoutOrder = 2,
+    }, Actions)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, SaveBtn)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 20), PaddingRight = UDim.new(0, 20) }, SaveBtn)
+    ThemeUtility.Bind(Window, SaveBtn, function(Obj, T)
+        Obj.BackgroundColor3 = T.Accent
+    end)
+
+    -- Visual Color Preset Swatch Carousel
+    local PresetStrip = InstanceUtility.Create("ScrollingFrame", {
+        Position = UDim2.fromOffset(12, 62),
+        Size = UDim2.new(1, -24, 0, 58),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        CanvasSize = UDim2.new(),
+        AutomaticCanvasSize = Enum.AutomaticSize.X,
+        ScrollingDirection = Enum.ScrollingDirection.X,
+        ScrollBarThickness = 0,
+    }, Page)
+    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, PresetStrip)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 4), PaddingRight = UDim.new(0, 4) }, PresetStrip)
 
     local Container = TabUtility.CreateContainer(Page, 0)
-    Container.Position = UDim2.fromOffset(10, 10)
-    Container.Size = UDim2.new(1, -20, 1, -20)
+    Container.Position = UDim2.fromOffset(12, 126)
+    Container.Size = UDim2.new(1, -24, 1, -134)
 
     local TabProxy = {
         Window = Window,
-        Name = "UI SETTINGS",
+        Name = "THEME STUDIO",
         PageName = "Settings",
         Container = Container,
         AddSection = SectionUtility.AddSection,
     }
 
-    local PresetNames = {}
-    for Name in pairs(QHuyHubSettings.Presets) do
-        table.insert(PresetNames, Name)
-    end
-    table.sort(PresetNames)
-
-    -- Section 1: Theme & Colors
-    local ColorsSec = TabProxy:AddSection({
-        Name = "THEME & COLORS",
-        Desc = "Customize accent & glass palette live",
-        Icon = "sliders-horizontal",
-    })
+    -- Sections
+    local ColorsSec = TabProxy:AddSection({ Name = "COLORS & PALETTE", Desc = "Live accent & glass tints", Icon = "sliders-horizontal" })
+    local GlassSec = TabProxy:AddSection({ Name = "GLASS & EFFECTS", Desc = "See-through opacity & glow", Icon = "eye" })
+    local CarSec = TabProxy:AddSection({ Name = "3D CAR & STAGE", Desc = "Supercar paint & performance", Icon = "zap" })
+    local SysSec = TabProxy:AddSection({ Name = "SYSTEM & CONFIG", Desc = "Scale, language & keybind", Icon = "settings" })
 
     local AccentPicker, DeepPicker, SurfacePicker, BgPicker
 
-    local PresetDrop = ColorsSec:AddDropdown({
-        Name = "Color Preset",
-        Values = PresetNames,
-        Default = Window.Theme.Preset,
-        Callback = function(Name)
-            local P = QHuyHubSettings.Presets[Name]
-            if not P then return end
-            Window.Theme.Preset = Name
-            Window.Theme.Accent = P.Accent
-            Window.Theme.AccentDeep = P.AccentDeep
-            Window.Theme.Surface = P.Surface
-            Window.Theme.Black = P.Black
-            if AccentPicker then AccentPicker.Set(P.Accent, true) end
-            if DeepPicker then DeepPicker.Set(P.AccentDeep, true) end
-            if SurfacePicker then SurfacePicker.Set(P.Surface, true) end
-            if BgPicker then BgPicker.Set(P.Black, true) end
-            ThemeUtility.Apply(Window)
-        end,
-    })
+    local function SelectPreset(P: { [string]: any })
+        Window.Theme.Preset = P.Name
+        Window.Theme.Accent = P.Accent
+        Window.Theme.AccentDeep = P.AccentDeep
+        Window.Theme.Surface = P.Surface
+        Window.Theme.Black = P.Black
+        AccentPicker.Set(P.Accent, true)
+        DeepPicker.Set(P.AccentDeep, true)
+        SurfacePicker.Set(P.Surface, true)
+        BgPicker.Set(P.Black, true)
+        ThemeUtility.Apply(Window)
+    end
+
+    local PresetButtons = {}
+    for Order, P in ipairs(QHuyHubSettings.Presets) do
+        local Chip = InstanceUtility.Create("TextButton", {
+            Size = UDim2.fromOffset(0, 46),
+            AutomaticSize = Enum.AutomaticSize.X,
+            BackgroundColor3 = Window.Theme.Surface,
+            BackgroundTransparency = math.clamp(Window.Theme.GlassTransparency, 0.05, 0.9),
+            AutoButtonColor = false,
+            Text = "",
+            LayoutOrder = Order,
+        }, PresetStrip)
+        InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 14) }, Chip)
+        InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 16) }, Chip)
+        local ChipStroke = InstanceUtility.Create("UIStroke", { Color = P.Accent, Thickness = 1.4, Transparency = 0.65 }, Chip)
+
+        local Orb = InstanceUtility.Create("Frame", {
+            Size = UDim2.fromOffset(22, 22),
+            Position = UDim2.new(0, 0, 0.5, -11),
+            BackgroundColor3 = Color3.new(1, 1, 1),
+        }, Chip)
+        InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Orb)
+        InstanceUtility.Create("UIGradient", {
+            Rotation = 45,
+            Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, P.Accent),
+                ColorSequenceKeypoint.new(1, P.AccentDeep),
+            }),
+        }, Orb)
+
+        local Label = InstanceUtility.Text(Chip, P.Name, 13, Fonts.Bold, QHuyHubSettings.White, UDim2.new(0, 32, 0.5, -8))
+        Label.AutomaticSize = Enum.AutomaticSize.X
+        Label.Size = UDim2.fromOffset(0, 16)
+
+        ThemeUtility.Bind(Window, Chip, function(Obj, T)
+            Obj.BackgroundColor3 = T.Surface
+            Obj.BackgroundTransparency = math.clamp(T.GlassTransparency, 0.05, 0.9)
+            local active = T.Preset == P.Name
+            ChipStroke.Transparency = active and 0.1 or 0.78
+            ChipStroke.Thickness = active and 2 or 1.2
+        end)
+
+        Chip.MouseButton1Click:Connect(function()
+            SelectPreset(P)
+        end)
+        PresetButtons[P.Name] = Chip
+    end
 
     AccentPicker = ColorsSec:AddColor({
         Name = "Accent Color",
         Default = Window.Theme.Accent,
-        Callback = function(Color)
-            Window.Theme.Accent = Color
+        Callback = function(C)
+            Window.Theme.Accent = C
+            Window.Theme.Preset = "Custom"
             ThemeUtility.Apply(Window)
         end,
     })
 
     DeepPicker = ColorsSec:AddColor({
-        Name = "Secondary Gradient",
+        Name = "Secondary Glow",
         Default = Window.Theme.AccentDeep,
-        Callback = function(Color)
-            Window.Theme.AccentDeep = Color
+        Callback = function(C)
+            Window.Theme.AccentDeep = C
+            Window.Theme.Preset = "Custom"
             ThemeUtility.Apply(Window)
         end,
     })
 
     SurfacePicker = ColorsSec:AddColor({
-        Name = "Surface Color",
+        Name = "Panel Surface",
         Default = Window.Theme.Surface,
-        Callback = function(Color)
-            Window.Theme.Surface = Color
+        Callback = function(C)
+            Window.Theme.Surface = C
+            Window.Theme.Preset = "Custom"
             ThemeUtility.Apply(Window)
         end,
     })
 
     BgPicker = ColorsSec:AddColor({
-        Name = "Main Background",
+        Name = "Main Backdrop",
         Default = Window.Theme.Black,
-        Callback = function(Color)
-            Window.Theme.Black = Color
+        Callback = function(C)
+            Window.Theme.Black = C
+            Window.Theme.Preset = "Custom"
             ThemeUtility.Apply(Window)
         end,
     })
 
-    -- Section 2: Glass & Transparency
-    local GlassSec = TabProxy:AddSection({
-        Name = "GLASS & TRANSPARENCY",
-        Desc = "Adjust see-through opacity & glow",
-        Icon = "eye",
-    })
-
     local MainTransSlider = GlassSec:AddSlider({
         Name = "Main Transparency",
-        Min = 0,
-        Max = 95,
-        Step = 1,
-        Suffix = "%",
+        Min = 0, Max = 95, Step = 1, Suffix = "%",
         Default = math.floor(Window.Theme.MainTransparency * 100 + 0.5),
-        Callback = function(val)
-            Window.Theme.MainTransparency = val / 100
+        Callback = function(v)
+            Window.Theme.MainTransparency = v / 100
             ThemeUtility.Apply(Window)
         end,
     })
 
     local GlassTransSlider = GlassSec:AddSlider({
-        Name = "Glass Transparency",
-        Min = 0,
-        Max = 95,
-        Step = 1,
-        Suffix = "%",
+        Name = "Glass Opacity",
+        Min = 0, Max = 95, Step = 1, Suffix = "%",
         Default = math.floor(Window.Theme.GlassTransparency * 100 + 0.5),
-        Callback = function(val)
-            Window.Theme.GlassTransparency = val / 100
+        Callback = function(v)
+            Window.Theme.GlassTransparency = v / 100
             ThemeUtility.Apply(Window)
         end,
     })
 
     local DimSlider = GlassSec:AddSlider({
-        Name = "3D Stage Dim",
-        Min = 0,
-        Max = 100,
-        Step = 1,
-        Suffix = "%",
-        Default = Window.Theme.StageDim >= 0 and math.floor(Window.Theme.StageDim * 100 + 0.5) or 30,
-        Callback = function(val)
-            Window.Theme.StageDim = val / 100
+        Name = "Stage Darkness",
+        Min = 0, Max = 100, Step = 1, Suffix = "%",
+        Default = Window.Theme.StageDim >= 0 and math.floor(Window.Theme.StageDim * 100 + 0.5) or 35,
+        Callback = function(v)
+            Window.Theme.StageDim = v / 100
             ThemeUtility.Apply(Window)
         end,
     })
 
     local StrokeSlider = GlassSec:AddSlider({
-        Name = "Border Glow Opacity",
-        Min = 0,
-        Max = 100,
-        Step = 1,
-        Suffix = "%",
+        Name = "Border Glow",
+        Min = 0, Max = 100, Step = 1, Suffix = "%",
         Default = math.floor(Window.Theme.StrokeOpacity * 100 + 0.5),
-        Callback = function(val)
-            Window.Theme.StrokeOpacity = val / 100
+        Callback = function(v)
+            Window.Theme.StrokeOpacity = v / 100
             ThemeUtility.Apply(Window)
         end,
     })
 
     local GlowSlider = GlassSec:AddSlider({
-        Name = "Glow & Topo Intensity",
-        Min = 0,
-        Max = 100,
-        Step = 1,
-        Suffix = "%",
+        Name = "Ambient Glow & Topo",
+        Min = 0, Max = 100, Step = 1, Suffix = "%",
         Default = math.floor(Window.Theme.GlowIntensity * 100 + 0.5),
-        Callback = function(val)
-            Window.Theme.GlowIntensity = val / 100
+        Callback = function(v)
+            Window.Theme.GlowIntensity = v / 100
             ThemeUtility.Apply(Window)
         end,
     })
 
     local CornerSlider = GlassSec:AddSlider({
-        Name = "Corner Roundness",
-        Min = 10,
-        Max = 44,
-        Step = 1,
-        Suffix = "px",
+        Name = "Corner Radius",
+        Min = 12, Max = 46, Step = 1, Suffix = "px",
         Default = Window.Theme.CornerRadius,
-        Callback = function(val)
-            Window.Theme.CornerRadius = val
+        Callback = function(v)
+            Window.Theme.CornerRadius = v
             ThemeUtility.Apply(Window)
         end,
-    })
-
-    -- Section 3: 3D Car & Performance
-    local CarSec = TabProxy:AddSection({
-        Name = "3D CAR & PERFORMANCE",
-        Desc = "Configure supercar stage & paint",
-        Icon = "zap",
     })
 
     local LiteToggle = CarSec:AddToggle({
@@ -2362,7 +2599,7 @@ SettingsPageUtility.Build = function(Window: { [string]: any })
             Window.Lite = On
             Window.Banner.Visible = On
             if Window.EngineStat then
-                Window.EngineStat.Text = On and "LITE BANNER" or "3D SUPERCAR"
+                Window.EngineStat.Text = On and "LITE" or "3D CAR"
             end
             Window.Settled = nil
             if not On and not Window.Car then
@@ -2374,8 +2611,8 @@ SettingsPageUtility.Build = function(Window: { [string]: any })
     local PaintPicker = CarSec:AddColor({
         Name = "Car Body Paint",
         Default = Window.Theme.CarPaint,
-        Callback = function(Color)
-            Window.Theme.CarPaint = Color
+        Callback = function(C)
+            Window.Theme.CarPaint = C
             CarUtility.ApplyCustomLook(Window)
         end,
     })
@@ -2390,33 +2627,22 @@ SettingsPageUtility.Build = function(Window: { [string]: any })
     })
 
     local GhostToggle = CarSec:AddToggle({
-        Name = "Show Ghost Watermark",
+        Name = "Ghost Watermark",
         Default = Window.Theme.ShowGhost,
         Callback = function(On)
             Window.Theme.ShowGhost = On
             if Window.Ghost and Window.IntroDone then
-                local alpha = (Window.Current == "Home" and On) and 0.78 or 1
-                InstanceUtility.Tween(Window.Ghost, 0.35, { TextTransparency = alpha })
+                InstanceUtility.Tween(Window.Ghost, 0.35, { TextTransparency = (Window.Current == "Home" and On) and 0.76 or 1 })
             end
         end,
     })
 
-    -- Section 4: Interface & Config
-    local SysSec = TabProxy:AddSection({
-        Name = "INTERFACE & CONFIG",
-        Desc = "Scale, language, keybind & saving",
-        Icon = "save",
-    })
-
     local ScaleSlider = SysSec:AddSlider({
         Name = "UI Scale",
-        Min = 0.55,
-        Max = 1.15,
-        Step = 0.05,
-        Decimals = 2,
+        Min = 0.55, Max = 1.15, Step = 0.05, Decimals = 2,
         Default = Window.Theme.Scale,
-        Callback = function(val)
-            Window.Theme.Scale = val
+        Callback = function(v)
+            Window.Theme.Scale = v
             ThemeUtility.Apply(Window)
         end,
     })
@@ -2442,281 +2668,50 @@ SettingsPageUtility.Build = function(Window: { [string]: any })
         end,
     })
 
-    SysSec:AddButton({
-        Name = "Save UI Theme",
-        Callback = function()
-            if ThemeUtility.Save(Window) then
-                WindowUtility.Notify(Window, { Title = "UI SETTINGS", Content = "Settings saved!", Time = 3 })
-            end
-        end,
-    })
+    SaveBtn.MouseButton1Click:Connect(function()
+        if ThemeUtility.Save(Window) then
+            WindowUtility.Notify(Window, { Title = "THEME STUDIO", Content = "Theme saved!", Time = 3 })
+        end
+    end)
 
-    SysSec:AddButton({
-        Name = "Reset Default UI",
-        Callback = function()
-            local Def = ThemeUtility.Default()
-            Window.Theme = Def
-            pcall(delfile, QHuyHubSettings.ThemePath)
-            PresetDrop.Set(Def.Preset)
-            MainTransSlider.Set(math.floor(Def.MainTransparency * 100))
-            GlassTransSlider.Set(math.floor(Def.GlassTransparency * 100))
-            DimSlider.Set(30)
-            Window.Theme.StageDim = -1
-            StrokeSlider.Set(math.floor(Def.StrokeOpacity * 100))
-            GlowSlider.Set(math.floor(Def.GlowIntensity * 100))
-            CornerSlider.Set(Def.CornerRadius)
-            ScaleSlider.Set(Def.Scale)
-            PaintPicker.Set(Def.CarPaint)
-            LightSyncToggle.Set(Def.SyncCarLights)
-            GhostToggle.Set(Def.ShowGhost)
-            KeyBindCtrl.Set(Def.ToggleKey)
-            ThemeUtility.Apply(Window)
-            WindowUtility.Notify(Window, { Title = "UI SETTINGS", Content = "Theme reset to default!", Time = 3 })
-        end,
-    })
+    ResetBtn.MouseButton1Click:Connect(function()
+        local Def = ThemeUtility.Default()
+        Window.Theme = Def
+        pcall(delfile, QHuyHubSettings.ThemePath)
+        SelectPreset(QHuyHubSettings.Presets[1])
+        MainTransSlider.Set(math.floor(Def.MainTransparency * 100))
+        GlassTransSlider.Set(math.floor(Def.GlassTransparency * 100))
+        DimSlider.Set(35)
+        Window.Theme.StageDim = -1
+        StrokeSlider.Set(math.floor(Def.StrokeOpacity * 100))
+        GlowSlider.Set(math.floor(Def.GlowIntensity * 100))
+        CornerSlider.Set(Def.CornerRadius)
+        ScaleSlider.Set(Def.Scale)
+        PaintPicker.Set(Def.CarPaint)
+        LightSyncToggle.Set(Def.SyncCarLights)
+        GhostToggle.Set(Def.ShowGhost)
+        KeyBindCtrl.Set(Def.ToggleKey)
+        ThemeUtility.Apply(Window)
+        WindowUtility.Notify(Window, { Title = "THEME STUDIO", Content = "Reset to default theme!", Time = 3 })
+    end)
 
     Window.SyncLiteToggle = function(isLite: boolean)
         LiteToggle.Value = isLite
-        -- visually update toggle without triggering loop
         if Window.EngineStat then
-            Window.EngineStat.Text = isLite and "LITE BANNER" or "3D SUPERCAR"
+            Window.EngineStat.Text = isLite and "LITE" or "3D CAR"
         end
     end
 end
 
---// Window Utility (Sidebar Dock, Command Header, Tabs, Dialog, Notify, Toggle)
-WindowUtility.AddSidebarItem = function(Window: { [string]: any }, Parent: Instance, Key: string, LabelText: string, IconName: string, Order: number)
-    local Btn = InstanceUtility.Create("TextButton", {
-        Size = UDim2.new(1, 0, 0, 36),
-        BackgroundColor3 = Window.Theme.Accent,
-        BackgroundTransparency = 1,
-        AutoButtonColor = false,
-        Text = "",
-        LayoutOrder = Order,
-    }, Parent)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 12) }, Btn)
-
-    local Bar = InstanceUtility.Create("Frame", {
-        Size = UDim2.fromOffset(3, 18),
-        Position = UDim2.new(0, 4, 0.5, -9),
-        BackgroundColor3 = Window.Theme.Accent,
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-    }, Btn)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Bar)
-
-    local Icon = InstanceUtility.Icon(Btn, IconName, 17, UDim2.new(0, 14, 0.5, -8.5), QHuyHubSettings.Muted)
-    local Label = InstanceUtility.Text(Btn, LabelText, 13, QHuyHubSettings.Fonts.Bold, QHuyHubSettings.Muted, UDim2.new(0, 40, 0.5, -8))
-    Label.AutomaticSize = Enum.AutomaticSize.None
-    Label.Size = UDim2.new(1, -48, 0, 16)
-    Label.TextTruncate = Enum.TextTruncate.AtEnd
-
-    Window.SidebarItems[Key] = { Button = Btn, Bar = Bar, Icon = Icon, Label = Label }
-
-    Btn.MouseButton1Click:Connect(function()
-        PageUtility.Show(Window, Key)
-    end)
-
-    Btn.MouseEnter:Connect(function()
-        if Window.Current ~= Key then
-            InstanceUtility.Tween(Btn, 0.18, { BackgroundTransparency = 0.92 })
-        end
-        if Window.TabByPage[Key] and (Window.Current == "Home" or Window.Current == "Page") then
-            Window.Hover = Window.TabByPage[Key].Index
-            CameraUtility.Go(Window, { PageUtility.GetPose(Window, "Page") })
-        end
-    end)
-
-    Btn.MouseLeave:Connect(function()
-        if Window.Current ~= Key then
-            InstanceUtility.Tween(Btn, 0.18, { BackgroundTransparency = 1 })
-        end
-    end)
-
-    return Btn
-end
-
-WindowUtility.RefreshSidebar = function(Window: { [string]: any }, ActiveKey: string)
-    local Accent = Window.Theme.Accent
-    for Key, Item in pairs(Window.SidebarItems) do
-        local on = Key == ActiveKey
-        Item.Button.BackgroundColor3 = on and Accent or Color3.new(1, 1, 1)
-        Item.Bar.BackgroundColor3 = Accent
-        InstanceUtility.Tween(Item.Button, 0.25, { BackgroundTransparency = on and 0.82 or 1 })
-        InstanceUtility.Tween(Item.Bar, 0.25, { BackgroundTransparency = on and 0 or 1 })
-        InstanceUtility.Tween(Item.Icon, 0.25, { ImageColor3 = on and Accent or QHuyHubSettings.Muted })
-        InstanceUtility.Tween(Item.Label, 0.25, { TextColor3 = on and QHuyHubSettings.White or QHuyHubSettings.Muted })
-    end
-end
-
-WindowUtility.BuildSidebar = function(Window: { [string]: any }, Config: { [string]: any })
-    local Fonts = QHuyHubSettings.Fonts
-
-    local Sidebar = InstanceUtility.Create("Frame", {
-        Name = "Sidebar",
-        Position = UDim2.fromOffset(16, 16),
-        Size = UDim2.fromOffset(208, 628),
-        BackgroundColor3 = Window.Theme.Surface,
-        BackgroundTransparency = math.clamp(Window.Theme.GlassTransparency, 0.04, 0.95),
-        ZIndex = 6,
-    }, Window.Main)
-
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 24) }, Sidebar)
-    local Stroke = InstanceUtility.Create("UIStroke", {
-        Color = Color3.new(1, 1, 1),
-        Thickness = 1.2,
-        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-    }, Sidebar)
-    local StrokeGrad = InstanceUtility.Create("UIGradient", {
-        Color = ColorSequence.new(Window.Theme.Accent),
-        Rotation = 45,
-        Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.2),
-            NumberSequenceKeypoint.new(0.6, 0.88),
-            NumberSequenceKeypoint.new(1, 0.92),
-        }),
-    }, Stroke)
-
-    ThemeUtility.Bind(Window, Sidebar, function(Obj, T)
-        Obj.BackgroundColor3 = T.Surface
-        Obj.BackgroundTransparency = math.clamp(T.GlassTransparency, 0.04, 0.95)
-        StrokeGrad.Color = ColorSequence.new(T.Accent)
-        Stroke.Transparency = 1 - T.StrokeOpacity
-    end)
-
-    -- Brand Header (Also draggable!)
-    local Brand = InstanceUtility.Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 74),
-        BackgroundTransparency = 1,
-    }, Sidebar)
-
-    local LogoRing = InstanceUtility.Create("Frame", {
-        Size = UDim2.fromOffset(42, 42),
-        Position = UDim2.fromOffset(16, 16),
-        BackgroundColor3 = Window.Theme.Accent,
-        BackgroundTransparency = 0.84,
-    }, Brand)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, LogoRing)
-    local RingStroke = InstanceUtility.Create("UIStroke", { Color = Window.Theme.Accent, Transparency = 0.35 }, LogoRing)
-    ThemeUtility.Bind(Window, LogoRing, function(Obj, T)
-        Obj.BackgroundColor3 = T.Accent
-        RingStroke.Color = T.Accent
-    end)
-
-    InstanceUtility.Create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(30, 30),
-        BackgroundTransparency = 1,
-        Image = QHuyHubSettings.Logo,
-    }, LogoRing)
-
-    local TitleLbl = InstanceUtility.Text(Brand, Config.Title or "QHUY HUB", 16, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(68, 18))
-    TitleLbl.AutomaticSize = Enum.AutomaticSize.None
-    TitleLbl.Size = UDim2.fromOffset(128, 20)
-    TitleLbl.TextTruncate = Enum.TextTruncate.AtEnd
-
-    local SubLbl = InstanceUtility.Text(Brand, Config.Version or "V2.0 GLASS", 10, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(68, 40))
-    ThemeUtility.Bind(Window, SubLbl, function(Obj, T)
-        Obj.TextColor3 = T.Accent
-    end)
-
-    InstanceUtility.Create("Frame", {
-        Size = UDim2.new(1, -28, 0, 1),
-        Position = UDim2.fromOffset(14, 74),
-        BackgroundColor3 = Color3.new(1, 1, 1),
-        BackgroundTransparency = 0.91,
-        BorderSizePixel = 0,
-    }, Sidebar)
-
-    -- Primary Nav Section
-    InstanceUtility.Text(Sidebar, "MENU", 10, Fonts.Bold, Color3.fromRGB(120, 120, 130), UDim2.fromOffset(18, 86))
-
-    local MainNav = InstanceUtility.Create("Frame", {
-        Position = UDim2.fromOffset(12, 104),
-        Size = UDim2.new(1, -24, 0, 152),
-        BackgroundTransparency = 1,
-    }, Sidebar)
-    InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, MainNav)
-
-    WindowUtility.AddSidebarItem(Window, MainNav, "Home", "HOME", "zap", 1)
-    WindowUtility.AddSidebarItem(Window, MainNav, "Page", "ALL TABS", "server", 2)
-    WindowUtility.AddSidebarItem(Window, MainNav, "Settings", "UI SETTINGS", "sliders-horizontal", 3)
-    WindowUtility.AddSidebarItem(Window, MainNav, "About", "ABOUT", "crown", 4)
-
-    InstanceUtility.Create("Frame", {
-        Size = UDim2.new(1, -28, 0, 1),
-        Position = UDim2.fromOffset(14, 268),
-        BackgroundColor3 = Color3.new(1, 1, 1),
-        BackgroundTransparency = 0.91,
-        BorderSizePixel = 0,
-    }, Sidebar)
-
-    -- Dynamic Modules Section
-    InstanceUtility.Text(Sidebar, "MODULES", 10, Fonts.Bold, Color3.fromRGB(120, 120, 130), UDim2.fromOffset(18, 280))
-
-    Window.SidebarModules = InstanceUtility.Create("ScrollingFrame", {
-        Position = UDim2.fromOffset(12, 298),
-        Size = UDim2.new(1, -24, 1, -366),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        CanvasSize = UDim2.new(),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        ScrollBarThickness = 2,
-        ScrollBarImageColor3 = Window.Theme.Accent,
-    }, Sidebar)
-    InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, Window.SidebarModules)
-
-    ThemeUtility.Bind(Window, Window.SidebarModules, function(Obj, T)
-        Obj.ScrollBarImageColor3 = T.Accent
-    end)
-
-    -- Bottom User Card
-    local UserCard = InstanceUtility.Create("Frame", {
-        AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.new(0, 12, 1, -12),
-        Size = UDim2.new(1, -24, 0, 48),
-        BackgroundColor3 = Color3.new(1, 1, 1),
-        BackgroundTransparency = 0.94,
-    }, Sidebar)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 14) }, UserCard)
-    InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.9 }, UserCard)
-
-    local LP = Players.LocalPlayer
-    local Avatar = InstanceUtility.Create("ImageLabel", {
-        Size = UDim2.fromOffset(32, 32),
-        Position = UDim2.fromOffset(8, 8),
-        BackgroundColor3 = Window.Theme.Accent,
-        BackgroundTransparency = 0.85,
-        Image = QHuyHubSettings.Icons["user"],
-    }, UserCard)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Avatar)
-
-    task.spawn(function()
-        if not LP then return end
-        local ok, img = pcall(Players.GetUserThumbnailAsync, Players, LP.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
-        if ok and img and Avatar.Parent then
-            Avatar.Image = img
-            Avatar.BackgroundTransparency = 1
-        end
-    end)
-
-    local NameTxt = InstanceUtility.Text(UserCard, LP and LP.DisplayName or "Player", 12, Fonts.Bold, QHuyHubSettings.White, UDim2.fromOffset(48, 10))
-    NameTxt.AutomaticSize = Enum.AutomaticSize.None
-    NameTxt.Size = UDim2.fromOffset(124, 15)
-    NameTxt.TextTruncate = Enum.TextTruncate.AtEnd
-
-    local Dot = InstanceUtility.Create("Frame", {
-        Size = UDim2.fromOffset(6, 6),
-        Position = UDim2.fromOffset(48, 29),
-        BackgroundColor3 = Color3.fromRGB(50, 225, 130),
-    }, UserCard)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Dot)
-    InstanceUtility.Text(UserCard, "ONLINE", 10, Fonts.Bold, Color3.fromRGB(145, 225, 175), UDim2.fromOffset(59, 25))
-
-    Window.Sidebar = Sidebar
-    WindowUtility.RefreshSidebar(Window, "Home")
-    return Brand
+--// Floating Top Dynamic Island & Command Clusters
+WindowUtility.MovePill = function(Window: { [string]: any }, Name: string)
+    local Info = Window.NavButtons[Name]
+    if not Info then return end
+    local s = Window.Scale.Scale
+    InstanceUtility.Tween(Window.NavPill, 0.5, {
+        Position = UDim2.fromOffset((Info.Button.AbsolutePosition.X - Window.NavList.AbsolutePosition.X) / s, 0),
+        Size = UDim2.fromOffset(Info.Button.AbsoluteSize.X / s, 36),
+    })
 end
 
 WindowUtility.BuildTop = function(Window: { [string]: any }, Config: { [string]: any })
@@ -2724,53 +2719,176 @@ WindowUtility.BuildTop = function(Window: { [string]: any }, Config: { [string]:
 
     local Top = InstanceUtility.Create("Frame", {
         Name = "Top",
-        Position = UDim2.fromOffset(236, 16),
-        Size = UDim2.fromOffset(708, 60),
-        BackgroundColor3 = Window.Theme.Surface,
-        BackgroundTransparency = math.clamp(Window.Theme.GlassTransparency, 0.04, 0.95),
-        ZIndex = 6,
+        Position = UDim2.fromOffset(0, 16),
+        Size = UDim2.new(1, 0, 0, 54),
+        BackgroundTransparency = 1,
+        ZIndex = 7,
     }, Window.Main)
 
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 20) }, Top)
-    local Stroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.85, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, Top)
+    -- 1. Left Floating Brand Pill (Draggable)
+    local Brand = InstanceUtility.Create("Frame", {
+        Position = UDim2.fromOffset(22, 2),
+        Size = UDim2.fromOffset(210, 48),
+        BackgroundColor3 = Window.Theme.Surface,
+        BackgroundTransparency = math.clamp(Window.Theme.GlassTransparency, 0.04, 0.95),
+    }, Top)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Brand)
+    local BrandStroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.84 }, Brand)
 
-    ThemeUtility.Bind(Window, Top, function(Obj, T)
+    local LogoBg = InstanceUtility.Create("Frame", {
+        Size = UDim2.fromOffset(34, 34),
+        Position = UDim2.fromOffset(7, 7),
+        BackgroundColor3 = Window.Theme.Accent,
+        BackgroundTransparency = 0.82,
+    }, Brand)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, LogoBg)
+    InstanceUtility.Create("ImageLabel", {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(24, 24),
+        BackgroundTransparency = 1,
+        Image = QHuyHubSettings.Logo,
+    }, LogoBg)
+
+    local BrandTitle = InstanceUtility.Text(Brand, Config.Title or "QHUY HUB", 15, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(50, 9))
+    BrandTitle.AutomaticSize = Enum.AutomaticSize.None
+    BrandTitle.Size = UDim2.fromOffset(146, 17)
+    BrandTitle.TextTruncate = Enum.TextTruncate.AtEnd
+
+    local BrandSub = InstanceUtility.Text(Brand, Config.SubTitle or "SPATIAL GLASS", 10, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(50, 27))
+    BrandSub.AutomaticSize = Enum.AutomaticSize.None
+    BrandSub.Size = UDim2.fromOffset(146, 14)
+    BrandSub.TextTruncate = Enum.TextTruncate.AtEnd
+
+    ThemeUtility.Bind(Window, Brand, function(Obj, T)
         Obj.BackgroundColor3 = T.Surface
         Obj.BackgroundTransparency = math.clamp(T.GlassTransparency, 0.04, 0.95)
-        Stroke.Transparency = 1 - T.StrokeOpacity * 0.4
+        BrandStroke.Transparency = 1 - T.StrokeOpacity * 0.45
+        LogoBg.BackgroundColor3 = T.Accent
+        BrandSub.TextColor3 = T.Accent
     end)
 
-    Window.HeaderCrumb = InstanceUtility.Text(Top, "COCKPIT  /  OVERVIEW", 10, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(20, 13))
-    Window.HeaderTitle = InstanceUtility.Text(Top, "HOME", 20, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(20, 26))
+    -- 2. Center Dynamic Island Navigation
+    local Nav = InstanceUtility.Create("Frame", {
+        AnchorPoint = Vector2.new(0.5, 0),
+        Position = UDim2.new(0.5, -18, 0, 2),
+        Size = UDim2.fromOffset(0, 48),
+        AutomaticSize = Enum.AutomaticSize.X,
+        BackgroundColor3 = Window.Theme.Surface,
+        BackgroundTransparency = math.clamp(Window.Theme.GlassTransparency, 0.04, 0.95),
+    }, Top)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Nav)
+    local NavStroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.84 }, Nav)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6) }, Nav)
 
-    ThemeUtility.Bind(Window, Window.HeaderCrumb, function(Obj, T)
-        Obj.TextColor3 = T.Accent
+    Window.NavPill = InstanceUtility.Create("Frame", {
+        Size = UDim2.fromOffset(0, 36),
+        BackgroundColor3 = Window.Theme.Accent,
+    }, Nav)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Window.NavPill)
+    local NavPillGrad = InstanceUtility.Create("UIGradient", {
+        Rotation = 25,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, ThemeUtility.Brighten(Window.Theme.Accent, 0.16)),
+            ColorSequenceKeypoint.new(1, Window.Theme.AccentDeep),
+        }),
+    }, Window.NavPill)
+
+    ThemeUtility.Bind(Window, Nav, function(Obj, T)
+        Obj.BackgroundColor3 = T.Surface
+        Obj.BackgroundTransparency = math.clamp(T.GlassTransparency, 0.04, 0.95)
+        NavStroke.Transparency = 1 - T.StrokeOpacity * 0.45
+        Window.NavPill.BackgroundColor3 = Color3.new(1, 1, 1)
+        NavPillGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, ThemeUtility.Brighten(T.Accent, 0.16)),
+            ColorSequenceKeypoint.new(1, T.AccentDeep),
+        })
     end)
 
-    -- Global Search Box in Top Bar
+    Window.NavList = InstanceUtility.Create("Frame", {
+        BackgroundTransparency = 1,
+        Size = UDim2.fromOffset(0, 36),
+        AutomaticSize = Enum.AutomaticSize.X,
+        ZIndex = 2,
+    }, Nav)
+    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }, Window.NavList)
+
+    local NavSpecs = {
+        { Key = "Home", Text = "Home", Icon = "zap" },
+        { Key = "Page", Text = "Tabs", Icon = "server" },
+        { Key = "Settings", Text = "Studio", Icon = "sliders-horizontal" },
+        { Key = "About", Text = "About", Icon = "crown" },
+    }
+
+    for Order, Spec in ipairs(NavSpecs) do
+        local Btn = InstanceUtility.Create("TextButton", {
+            AutomaticSize = Enum.AutomaticSize.X,
+            Size = UDim2.fromOffset(0, 36),
+            BackgroundTransparency = 1,
+            AutoButtonColor = false,
+            Text = "",
+            LayoutOrder = Order,
+        }, Window.NavList)
+        InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }, Btn)
+
+        local Inner = InstanceUtility.Create("Frame", {
+            Size = UDim2.fromOffset(0, 36),
+            AutomaticSize = Enum.AutomaticSize.X,
+            BackgroundTransparency = 1,
+        }, Btn)
+        InstanceUtility.Create("UIListLayout", {
+            FillDirection = Enum.FillDirection.Horizontal,
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            Padding = UDim.new(0, 7),
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        }, Inner)
+
+        local Ic = InstanceUtility.Icon(Inner, Spec.Icon, 14, UDim2.new(), Spec.Key == "Home" and Color3.new(1, 1, 1) or QHuyHubSettings.Muted)
+        Ic.LayoutOrder = 1
+
+        local Lbl = InstanceUtility.Text(Inner, Spec.Text, 13, Fonts.Bold, Spec.Key == "Home" and Color3.new(1, 1, 1) or QHuyHubSettings.Muted, UDim2.new())
+        Lbl.LayoutOrder = 2
+
+        Btn.MouseButton1Click:Connect(function()
+            PageUtility.Show(Window, Spec.Key)
+        end)
+
+        Window.NavButtons[Spec.Key] = { Button = Btn, Icon = Ic, Label = Lbl }
+    end
+
+    task.delay(0.25, WindowUtility.MovePill, Window, "Home")
+
+    -- 3. Right Command Cluster (Search Pill + Minimize)
+    local RightCluster = InstanceUtility.Create("Frame", {
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -22, 0, 2),
+        Size = UDim2.fromOffset(238, 48),
+        BackgroundTransparency = 1,
+    }, Top)
+
     Window.SearchBox = InstanceUtility.Create("TextBox", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -102, 0.5, 0),
-        Size = UDim2.fromOffset(236, 36),
-        BackgroundColor3 = Color3.new(1, 1, 1),
-        BackgroundTransparency = 0.93,
+        Position = UDim2.fromOffset(0, 3),
+        Size = UDim2.fromOffset(186, 42),
+        BackgroundColor3 = Window.Theme.Surface,
+        BackgroundTransparency = math.clamp(Window.Theme.GlassTransparency, 0.04, 0.95),
         FontFace = Fonts.Medium,
-        PlaceholderText = "Search any feature...",
-        PlaceholderColor3 = Color3.fromRGB(130, 130, 140),
+        PlaceholderText = "Search features...",
+        PlaceholderColor3 = Color3.fromRGB(130, 130, 142),
         Text = "",
         TextSize = 13,
         TextColor3 = QHuyHubSettings.White,
         TextXAlignment = Enum.TextXAlignment.Left,
         ClearTextOnFocus = false,
-    }, Top)
-
+    }, RightCluster)
     InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Window.SearchBox)
-    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 36), PaddingRight = UDim.new(0, 14) }, Window.SearchBox)
-    local SearchStroke = InstanceUtility.Create("UIStroke", { Color = Window.Theme.Accent, Transparency = 0.65, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, Window.SearchBox)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 36), PaddingRight = UDim.new(0, 12) }, Window.SearchBox)
+    local SearchStroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.84, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, Window.SearchBox)
     local SearchIcon = InstanceUtility.Icon(Window.SearchBox, "eye", 15, UDim2.new(0, -23, 0.5, -7.5), Window.Theme.Accent)
 
-    ThemeUtility.Bind(Window, SearchStroke, function(Obj, T)
-        Obj.Color = T.Accent
+    ThemeUtility.Bind(Window, Window.SearchBox, function(Obj, T)
+        Obj.BackgroundColor3 = T.Surface
+        Obj.BackgroundTransparency = math.clamp(T.GlassTransparency, 0.04, 0.95)
+        SearchStroke.Transparency = 1 - T.StrokeOpacity * 0.45
         SearchIcon.ImageColor3 = T.Accent
     end)
 
@@ -2778,61 +2896,38 @@ WindowUtility.BuildTop = function(Window: { [string]: any }, Config: { [string]:
         SearchUtility.Refresh(Window)
     end)
 
-    -- Quick UI Settings Button
-    local GearBtn = InstanceUtility.Create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -56, 0.5, 0),
-        Size = UDim2.fromOffset(36, 36),
-        BackgroundColor3 = Color3.new(1, 1, 1),
-        BackgroundTransparency = 0.92,
-        AutoButtonColor = false,
-        Text = "",
-    }, Top)
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, GearBtn)
-    local GearIcon = InstanceUtility.Icon(GearBtn, "sliders-horizontal", 16, UDim2.fromOffset(10, 10), QHuyHubSettings.White)
-    GearBtn.MouseButton1Click:Connect(function()
-        PageUtility.Show(Window, "Settings")
-    end)
-
-    -- Minimize / Close Button
     local MinBtn = InstanceUtility.Create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -14, 0.5, 0),
-        Size = UDim2.fromOffset(36, 36),
-        BackgroundColor3 = Window.Theme.Accent,
-        BackgroundTransparency = 0.85,
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, 0, 0, 3),
+        Size = UDim2.fromOffset(42, 42),
+        BackgroundColor3 = Window.Theme.Surface,
+        BackgroundTransparency = math.clamp(Window.Theme.GlassTransparency, 0.04, 0.95),
         AutoButtonColor = false,
         FontFace = Fonts.Heavy,
         Text = "—",
         TextSize = 14,
         TextColor3 = QHuyHubSettings.White,
-    }, Top)
+    }, RightCluster)
     InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, MinBtn)
+    local MinStroke = InstanceUtility.Create("UIStroke", { Color = Window.Theme.Accent, Transparency = 0.55 }, MinBtn)
     ThemeUtility.Bind(Window, MinBtn, function(Obj, T)
-        Obj.BackgroundColor3 = T.Accent
+        Obj.BackgroundColor3 = T.Surface
+        Obj.BackgroundTransparency = math.clamp(T.GlassTransparency, 0.04, 0.95)
+        MinStroke.Color = T.Accent
     end)
     MinBtn.MouseButton1Click:Connect(function()
         WindowUtility.SetOpen(Window, false)
     end)
 
-    ThemeUtility.Bind(Window, GearBtn, function(_, T)
-        GearIcon.ImageColor3 = Window.Current == "Settings" and T.Accent or QHuyHubSettings.White
-    end)
-
-    -- Dragging from Topbar or Sidebar Brand
+    -- Window Dragging from Brand or Top bar
     local origin
     local start
 
-    local function StartDrag(Input: InputObject)
+    Top.InputBegan:Connect(function(Input: InputObject)
         if Input.UserInputType ~= Enum.UserInputType.MouseButton1 and Input.UserInputType ~= Enum.UserInputType.Touch then return end
         origin = Input.Position
         start = Window.Main.Position
-    end
-
-    Top.InputBegan:Connect(StartDrag)
-    if Window.BrandDragTarget then
-        Window.BrandDragTarget.InputBegan:Connect(StartDrag)
-    end
+    end)
 
     Window.DragEnd = UserInputService.InputEnded:Connect(function(Input: InputObject)
         if Input.UserInputType ~= Enum.UserInputType.MouseButton1 and Input.UserInputType ~= Enum.UserInputType.Touch then return end
@@ -2877,12 +2972,36 @@ WindowUtility.AddTab = function(Window: { [string]: any }, Config: { [string]: a
         AddLabel = ControlUtility.AddLabel,
     }
 
-    -- Subtab Pills Bar
+    -- Sleek Integrated Module Header (Back + Icon Tile + Title + SubTabs on the same row!)
+    local Back = InstanceUtility.Create("TextButton", {
+        Size = UDim2.fromOffset(40, 40),
+        Position = UDim2.fromOffset(14, 10),
+        BackgroundColor3 = Window.Theme.Surface,
+        BackgroundTransparency = math.clamp(Window.Theme.GlassTransparency, 0.05, 0.92),
+        AutoButtonColor = false,
+        Text = "",
+    }, Page)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Back)
+    local BackStroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.84 }, Back)
+    InstanceUtility.Icon(Back, "arrow-left", 18, UDim2.fromOffset(11, 11), QHuyHubSettings.White)
+    ThemeUtility.Bind(Window, Back, function(Obj, T)
+        Obj.BackgroundColor3 = T.Surface
+        Obj.BackgroundTransparency = math.clamp(T.GlassTransparency, 0.05, 0.92)
+        BackStroke.Transparency = 1 - T.StrokeOpacity * 0.45
+    end)
+
+    local Crumb = InstanceUtility.Text(Page, "M O D U L E   /   " .. string.format("%02d", Index), 10, Fonts.Bold, Window.Theme.Accent, UDim2.fromOffset(66, 11))
+    ThemeUtility.Bind(Window, Crumb, function(Obj, T)
+        Obj.TextColor3 = T.Accent
+    end)
+    InstanceUtility.Text(Page, Tab.Name, 26, Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(66, 24))
+
+    -- SubTab Pills aligned cleanly to the right of Tab Header
     Tab.Pills = InstanceUtility.Create("ScrollingFrame", {
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        Position = UDim2.fromOffset(10, 8),
-        Size = UDim2.new(1, -20, 0, 42),
+        Position = UDim2.fromOffset(290, 12),
+        Size = UDim2.new(1, -304, 0, 40),
         CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.X,
         ScrollingDirection = Enum.ScrollingDirection.X,
@@ -2890,22 +3009,31 @@ WindowUtility.AddTab = function(Window: { [string]: any }, Config: { [string]: a
         ScrollBarImageTransparency = 1,
         Visible = false,
     }, Page)
-    InstanceUtility.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, Tab.Pills)
+    InstanceUtility.Create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal,
+        HorizontalAlignment = Enum.HorizontalAlignment.Right,
+        Padding = UDim.new(0, 8),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    }, Tab.Pills)
 
     Tab.Container = TabUtility.CreateContainer(Page, 0)
-    Tab.Container.Position = UDim2.fromOffset(10, 10)
-    Tab.Container.Size = UDim2.new(1, -20, 1, -20)
+    Tab.Container.Position = UDim2.fromOffset(12, 64)
+    Tab.Container.Size = UDim2.new(1, -24, 1, -72)
 
     Tab.Clip = InstanceUtility.Create("Frame", {
         BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(10, 58),
-        Size = UDim2.new(1, -20, 1, -68),
+        Position = UDim2.fromOffset(12, 64),
+        Size = UDim2.new(1, -24, 1, -72),
         ClipsDescendants = true,
         Visible = false,
     }, Page)
 
     Tab.Slides = InstanceUtility.Create("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, Tab.Clip)
     Page.Visible = false
+
+    Back.MouseButton1Click:Connect(function()
+        PageUtility.Show(Window, "Page")
+    end)
 
     table.insert(Window.Tabs, Tab)
     Window.TabByPage[PageName] = Tab
@@ -2914,8 +3042,6 @@ WindowUtility.AddTab = function(Window: { [string]: any }, Config: { [string]: a
         Window.ModulesStat.Text = #Window.Tabs .. (#Window.Tabs == 1 and " TAB" or " TABS")
     end
 
-    -- Add to Sidebar Modules, Home Quick Access, and All Tabs Grid
-    WindowUtility.AddSidebarItem(Window, Window.SidebarModules, PageName, Tab.Name, Tab.Icon, Index)
     TabUtility.AddCard(Window, Tab, Window.Quick, false)
     TabUtility.AddCard(Window, Tab, Window.Grid, true)
 
@@ -2940,14 +3066,14 @@ WindowUtility.Dialog = function(Window: { [string]: any }, Config: { [string]: a
     local Card = InstanceUtility.Create("Frame", {
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 1.5),
-        Size = UDim2.fromOffset(450, 0),
+        Size = UDim2.fromOffset(460, 0),
         AutomaticSize = Enum.AutomaticSize.Y,
         BackgroundColor3 = Window.Theme.Surface,
     }, Shade)
 
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 24) }, Card)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 26) }, Card)
     InstanceUtility.Create("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, Card)
-    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 26), PaddingRight = UDim.new(0, 26), PaddingTop = UDim.new(0, 24), PaddingBottom = UDim.new(0, 22) }, Card)
+    InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 28), PaddingRight = UDim.new(0, 28), PaddingTop = UDim.new(0, 26), PaddingBottom = UDim.new(0, 24) }, Card)
 
     local Stroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.5 }, Card)
     InstanceUtility.Create("UIGradient", {
@@ -2961,16 +3087,16 @@ WindowUtility.Dialog = function(Window: { [string]: any }, Config: { [string]: a
     }, Stroke)
 
     local title = Config.Title or "QHUY HUB"
-    InstanceUtility.Text(Card, if string.find(title, "[\128-\255]") then title else string.upper(title), 21, Fonts.Heavy, QHuyHubSettings.White, UDim2.new())
+    InstanceUtility.Text(Card, if string.find(title, "[\128-\255]") then title else string.upper(title), 22, Fonts.Heavy, QHuyHubSettings.White, UDim2.new())
 
-    local Content = InstanceUtility.Text(Card, Config.Content or "", 14, Fonts.Medium, QHuyHubSettings.Muted, UDim2.new())
+    local Content = InstanceUtility.Text(Card, Config.Content or "", 15, Fonts.Medium, QHuyHubSettings.Muted, UDim2.new())
     Content.AutomaticSize = Enum.AutomaticSize.Y
     Content.Size = UDim2.new(1, 0, 0, 0)
     Content.TextWrapped = true
     Content.LayoutOrder = 1
 
     local Buttons = InstanceUtility.Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 50),
+        Size = UDim2.new(1, 0, 0, 52),
         BackgroundTransparency = 1,
         LayoutOrder = 2,
     }, Card)
@@ -2992,7 +3118,7 @@ WindowUtility.Dialog = function(Window: { [string]: any }, Config: { [string]: a
     for Order, Info in ipairs(Config.Buttons or { { Name = "OK", Primary = true } }) do
         local Button = InstanceUtility.Create("TextButton", {
             AutomaticSize = Enum.AutomaticSize.X,
-            Size = UDim2.fromOffset(0, 40),
+            Size = UDim2.fromOffset(0, 42),
             BackgroundColor3 = Info.Primary and Window.Theme.Accent or Color3.new(1, 1, 1),
             BackgroundTransparency = Info.Primary and 0 or 0.9,
             AutoButtonColor = false,
@@ -3004,7 +3130,7 @@ WindowUtility.Dialog = function(Window: { [string]: any }, Config: { [string]: a
         }, Buttons)
 
         InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Button)
-        InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 22), PaddingRight = UDim.new(0, 22) }, Button)
+        InstanceUtility.Create("UIPadding", { PaddingLeft = UDim.new(0, 24), PaddingRight = UDim.new(0, 24) }, Button)
 
         Button.MouseButton1Click:Connect(function()
             Dialog.Close()
@@ -3021,7 +3147,7 @@ end
 
 WindowUtility.Notify = function(Window: { [string]: any }, Config: { [string]: any })
     local Slot = InstanceUtility.Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 78),
+        Size = UDim2.new(1, 0, 0, 80),
         BackgroundTransparency = 1,
     }, Window.Toasts)
 
@@ -3032,7 +3158,7 @@ WindowUtility.Notify = function(Window: { [string]: any }, Config: { [string]: a
         BackgroundTransparency = math.clamp(Window.Theme.GlassTransparency, 0.02, 0.85),
     }, Slot)
 
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 18) }, Card)
+    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 20) }, Card)
 
     local Stroke = InstanceUtility.Create("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.4 }, Card)
     InstanceUtility.Create("UIGradient", {
@@ -3046,17 +3172,17 @@ WindowUtility.Notify = function(Window: { [string]: any }, Config: { [string]: a
 
     local Bar = InstanceUtility.Create("Frame", {
         Size = UDim2.fromOffset(3, 44),
-        Position = UDim2.fromOffset(12, 17),
+        Position = UDim2.fromOffset(14, 18),
         BackgroundColor3 = Window.Theme.Accent,
         BorderSizePixel = 0,
     }, Card)
     InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(1, 0) }, Bar)
 
-    InstanceUtility.Text(Card, string.upper(Config.Title or "QHUY HUB"), 14, QHuyHubSettings.Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(24, 15))
+    InstanceUtility.Text(Card, string.upper(Config.Title or "QHUY HUB"), 15, QHuyHubSettings.Fonts.Heavy, QHuyHubSettings.White, UDim2.fromOffset(26, 16))
 
-    local Content = InstanceUtility.Text(Card, Config.Content or "", 12, QHuyHubSettings.Fonts.Medium, QHuyHubSettings.Muted, UDim2.fromOffset(24, 36))
+    local Content = InstanceUtility.Text(Card, Config.Content or "", 13, QHuyHubSettings.Fonts.Medium, QHuyHubSettings.Muted, UDim2.fromOffset(26, 38))
     Content.AutomaticSize = Enum.AutomaticSize.None
-    Content.Size = UDim2.new(1, -38, 0, 32)
+    Content.Size = UDim2.new(1, -42, 0, 32)
     Content.TextWrapped = true
     Content.TextYAlignment = Enum.TextYAlignment.Top
     Content.TextTruncate = Enum.TextTruncate.AtEnd
@@ -3138,7 +3264,7 @@ WindowUtility.BuildToggle = function(Window: { [string]: any })
         Name = "Toggle",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.new(0, 70, 0, 110),
-        Size = UDim2.fromOffset(56, 56),
+        Size = UDim2.fromOffset(58, 58),
         BackgroundColor3 = Window.Theme.Black,
         AutoButtonColor = false,
         Image = "",
@@ -3215,40 +3341,54 @@ WindowUtility.BuildStage = function(Window: { [string]: any })
     Window.GlowImage = InstanceUtility.Create("ImageLabel", {
         BackgroundTransparency = 1,
         AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromOffset(520, 370),
-        Size = UDim2.fromOffset(1100, 620),
+        Position = UDim2.fromOffset(480, 380),
+        Size = UDim2.fromOffset(1150, 640),
         Image = QHuyHubSettings.Glow,
         ImageColor3 = Window.Theme.Accent,
         ImageTransparency = 0.35,
         ZIndex = 1,
     }, Main)
 
+    -- Subtle Floor Spotlight Reflection under the car
+    Window.FloorSpot = InstanceUtility.Create("ImageLabel", {
+        BackgroundTransparency = 1,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromOffset(480, 510),
+        Size = UDim2.fromOffset(880, 220),
+        Image = QHuyHubSettings.Glow,
+        ImageColor3 = Window.Theme.Accent,
+        ImageTransparency = 0.65,
+        ZIndex = 1,
+    }, Main)
+
     Window.Ghost = InstanceUtility.Create("TextLabel", {
         BackgroundTransparency = 1,
         Size = UDim2.fromOffset(300, 96),
-        Position = UDim2.fromOffset(40, QHuyHubSettings.GhostY),
+        Position = UDim2.fromOffset(0, QHuyHubSettings.GhostY),
         FontFace = QHuyHubSettings.Fonts.Heavy,
         Text = "QHUYHUB",
         TextSize = 96,
         TextColor3 = Window.Theme.Accent,
-        TextTransparency = 0.78,
+        TextTransparency = 0.76,
         ZIndex = 2,
     }, Main)
 
-    InstanceUtility.Create("UIScale", { Scale = 3.0 }, Window.Ghost)
+    InstanceUtility.Create("UIScale", { Scale = 3.2 }, Window.Ghost)
 
     ThemeUtility.Bind(Window, Window.GlowImage, function(Obj, T)
         Obj.ImageColor3 = T.Accent
+        Window.FloorSpot.ImageColor3 = T.Accent
         if Window.IntroDone then
-            local alpha = Window.Current == "Home" and (1 - T.GlowIntensity * 0.75) or (1 - T.GlowIntensity * 0.42)
-            Obj.ImageTransparency = math.clamp(alpha, 0.1, 1)
+            local alpha = Window.Current == "Home" and (1 - T.GlowIntensity * 0.78) or (1 - T.GlowIntensity * 0.45)
+            Obj.ImageTransparency = math.clamp(alpha, 0.08, 1)
+            Window.FloorSpot.ImageTransparency = math.clamp(alpha + 0.25, 0.3, 1)
         end
     end)
 
     ThemeUtility.Bind(Window, Window.Ghost, function(Obj, T)
         Obj.TextColor3 = T.Accent
         if Window.IntroDone then
-            Obj.TextTransparency = (Window.Current == "Home" and T.ShowGhost) and 0.78 or 1
+            Obj.TextTransparency = (Window.Current == "Home" and T.ShowGhost) and 0.76 or 1
         end
     end)
 
@@ -3333,6 +3473,12 @@ LanguageUtility.Apply = function(Window: { [string]: any })
     for Dropdown in LanguageUtility.Dropdowns do
         pcall(Dropdown.Refresh)
     end
+    task.defer(function()
+        local Section = Window.TabByPage[Window.Current] and "Page" or Window.Current
+        if Window.NavButtons[Section] then
+            WindowUtility.MovePill(Window, Section)
+        end
+    end)
 end
 
 --// Device Utility
@@ -3413,8 +3559,8 @@ DeviceUtility.Ask = function(Window: { [string]: any }, Config: { [string]: any 
     WindowUtility.Dialog(Window, {
         Title = if isVietnamese then "THIẾT BỊ CỦA BẠN" else "YOUR DEVICE",
         Content = if isVietnamese
-            then "Máy mạnh: có siêu xe 3D làm nền giao diện, rất đẹp nhưng nặng.\nMáy yếu / điện thoại: bỏ xe, thay bằng banner nhẹ.\nĐổi lại được trong UI Settings."
-            else "Strong PC: a 3D supercar sits behind the interface, looks great but heavy.\nWeak PC / phone: no car, a light banner instead.\nYou can change this later in UI Settings.",
+            then "Máy mạnh: có siêu xe 3D làm nền giao diện, rất đẹp nhưng nặng.\nMáy yếu / điện thoại: bỏ xe, thay bằng banner nhẹ.\nĐổi lại được trong Theme Studio."
+            else "Strong PC: a 3D supercar sits behind the interface, looks great but heavy.\nWeak PC / phone: no car, a light banner instead.\nYou can change this later in Theme Studio.",
         Buttons = {
             { Name = if isVietnamese then "Máy Yếu" else "Weak", Callback = function()
                 DeviceUtility.Apply(Window, "Weak")
@@ -3426,7 +3572,7 @@ DeviceUtility.Ask = function(Window: { [string]: any }, Config: { [string]: any 
     })
 end
 
---// Intro Utility (PRESERVED EXACT ANIMATION FLOW)
+--// Intro Utility (PRESERVED 100%)
 IntroUtility.Prepare = function(Window: { [string]: any })
     Window.IntroDone = false
     Window.Pose = CameraUtility.Copy(QHuyHubSettings.Poses.Intro)
@@ -3436,10 +3582,10 @@ IntroUtility.Prepare = function(Window: { [string]: any })
     Window.Main.BackgroundColor3 = Color3.new(0, 0, 0)
     Window.Main.BackgroundTransparency = 0
     Window.Layout.Position = UDim2.fromScale(0, 1)
-    Window.Top.Position = UDim2.fromOffset(236, -120)
-    Window.Sidebar.Position = UDim2.fromOffset(-240, 16)
+    Window.Top.Position = UDim2.fromOffset(0, -120)
     Window.Ghost.TextTransparency = 1
     Window.GlowImage.ImageTransparency = 1
+    Window.FloorSpot.ImageTransparency = 1
     Window.Topo.ImageTransparency = 1
 end
 
@@ -3475,20 +3621,19 @@ IntroUtility.Finish = function(Window: { [string]: any })
     Window.IntroDone = true
 
     InstanceUtility.Slide(Window.Layout, { Position = UDim2.fromScale(-PageUtility.GetSlot(Window.Current), 0) })
-    InstanceUtility.Slide(Window.Top, { Position = UDim2.fromOffset(236, 16) })
-    InstanceUtility.Slide(Window.Sidebar, { Position = UDim2.fromOffset(16, 16) })
+    InstanceUtility.Slide(Window.Top, { Position = UDim2.fromOffset(0, 16) })
 
     InstanceUtility.Tween(Window.Main, 1.2, {
         BackgroundColor3 = T.Black,
         BackgroundTransparency = T.MainTransparency,
     })
 
-    local ghostAlpha = (Window.Current == "Home" and T.ShowGhost) and 0.78 or 1
+    local ghostAlpha = (Window.Current == "Home" and T.ShowGhost) and 0.76 or 1
     InstanceUtility.Tween(Window.Ghost, 1.2, { TextTransparency = ghostAlpha })
-    local glowAlpha = Window.Current == "Home" and (1 - T.GlowIntensity * 0.75) or (1 - T.GlowIntensity * 0.42)
-    InstanceUtility.Tween(Window.GlowImage, 1.2, { ImageTransparency = math.clamp(glowAlpha, 0.1, 1) })
-    local topoAlpha = 1 - T.GlowIntensity * 0.35
-    InstanceUtility.Tween(Window.Topo, 1.2, { ImageTransparency = math.clamp(topoAlpha, 0.45, 1) })
+    local glowAlpha = Window.Current == "Home" and (1 - T.GlowIntensity * 0.78) or (1 - T.GlowIntensity * 0.45)
+    InstanceUtility.Tween(Window.GlowImage, 1.2, { ImageTransparency = math.clamp(glowAlpha, 0.08, 1) })
+    InstanceUtility.Tween(Window.FloorSpot, 1.2, { ImageTransparency = math.clamp(glowAlpha + 0.25, 0.3, 1) })
+    InstanceUtility.Tween(Window.Topo, 1.2, { ImageTransparency = math.clamp(1 - T.GlowIntensity * 0.35, 0.45, 1) })
     InstanceUtility.Tween(Window.Dim, 0.6, { BackgroundTransparency = ThemeUtility.GetDim(Window, Window.Current) })
 end
 
@@ -3521,7 +3666,7 @@ IntroUtility.Play = function(Window: { [string]: any })
     IntroUtility.Finish(Window)
 end
 
---// Main Entry Point
+--// CreateWindow
 QHuyHub.CreateWindow = function(Config: { [string]: any })
     Config = Config or {}
 
@@ -3529,7 +3674,7 @@ QHuyHub.CreateWindow = function(Config: { [string]: any })
         Pages = {},
         Tabs = {},
         TabByPage = {},
-        SidebarItems = {},
+        NavButtons = {},
         Flags = {},
         Index = {},
         Connections = {},
@@ -3580,11 +3725,19 @@ QHuyHub.CreateWindow = function(Config: { [string]: any })
 
     local MainCorner = InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, Window.Theme.CornerRadius) }, Window.Main)
     local MainStroke = InstanceUtility.Create("UIStroke", {
-        Color = Window.Theme.Accent,
+        Color = Color3.new(1, 1, 1),
         Thickness = 1.4,
-        Transparency = 1 - Window.Theme.StrokeOpacity * 0.5,
+        Transparency = 1 - Window.Theme.StrokeOpacity * 0.6,
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
     }, Window.Main)
+    local MainStrokeGrad = InstanceUtility.Create("UIGradient", {
+        Rotation = 35,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, ThemeUtility.Brighten(Window.Theme.Accent, 0.15)),
+            ColorSequenceKeypoint.new(0.5, Window.Theme.Accent),
+            ColorSequenceKeypoint.new(1, Window.Theme.AccentDeep),
+        }),
+    }, MainStroke)
 
     ThemeUtility.Bind(Window, Window.Main, function(Obj, T)
         if Window.IntroDone then
@@ -3592,8 +3745,12 @@ QHuyHub.CreateWindow = function(Config: { [string]: any })
             Obj.BackgroundTransparency = T.MainTransparency
         end
         MainCorner.CornerRadius = UDim.new(0, T.CornerRadius)
-        MainStroke.Color = T.Accent
-        MainStroke.Transparency = 1 - T.StrokeOpacity * 0.5
+        MainStroke.Transparency = 1 - T.StrokeOpacity * 0.65
+        MainStrokeGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, ThemeUtility.Brighten(T.Accent, 0.15)),
+            ColorSequenceKeypoint.new(0.5, T.Accent),
+            ColorSequenceKeypoint.new(1, T.AccentDeep),
+        })
     end)
 
     Window.Scale = InstanceUtility.Create("UIScale", { Scale = Window.Theme.Scale }, Window.Main)
@@ -3622,11 +3779,11 @@ QHuyHub.CreateWindow = function(Config: { [string]: any })
 
     WindowUtility.BuildStage(Window)
 
-    -- Content Stage Clip (right of Sidebar, below Top Command Header)
+    -- Panoramic Content Stage below Top Dynamic Island
     Window.ContentFrame = InstanceUtility.Create("Frame", {
         Name = "ContentStage",
-        Position = UDim2.fromOffset(236, 86),
-        Size = UDim2.fromOffset(708, 558),
+        Position = UDim2.fromOffset(22, 82),
+        Size = UDim2.fromOffset(916, 560),
         BackgroundTransparency = 1,
         ClipsDescendants = true,
         ZIndex = 5,
@@ -3643,13 +3800,12 @@ QHuyHub.CreateWindow = function(Config: { [string]: any })
 
     PageUtility.BuildHome(Window)
     PageUtility.BuildPage(Window)
-    SettingsPageUtility.Build(Window)
+    StudioUtility.Build(Window)
     PageUtility.BuildAbout(Window, Config)
     PageUtility.BuildSearch(Window)
 
     Window.Banner.Visible = Window.Lite
 
-    Window.BrandDragTarget = WindowUtility.BuildSidebar(Window, Config)
     WindowUtility.BuildTop(Window, Config)
 
     IntroUtility.Prepare(Window)
