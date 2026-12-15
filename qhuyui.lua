@@ -854,7 +854,7 @@ PageUtility.BuildHome = function(Window: { [string]: any })
         })
     end)
 
-    local SubDesc = InstanceUtility.Text(Hero, "Translucent frosted glass cockpit powered by real-time 3D stage & blur.", 13, Fonts.Medium, Color3.fromRGB(214, 216, 226), UDim2.fromOffset(22, 124))
+    local SubDesc = InstanceUtility.Text(Hero, "QHuy Hub & Blox Fruits", 13, Fonts.Medium, Color3.fromRGB(214, 216, 226), UDim2.fromOffset(22, 124))
     SubDesc.AutomaticSize = Enum.AutomaticSize.None
     SubDesc.Size = UDim2.fromOffset(364, 34)
     SubDesc.TextWrapped = true
